@@ -2558,56 +2558,32 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 }
 /* ===== /DW2 zoomable cover crop · v1.7.3 ===== */
 
-/* ===== DW2 clear glass gallery · v1.7.9 =====
-   Clear material, not a chrome frame. Keep the portrait sharp and retain the
-   original tool controls. The soft bevel is a single static optical highlight,
-   rather than two contrasting strokes around every card. */
+/* ===== DW2 frameless clear material · v1.7.10 =====
+   No decorative rim, outline or edge highlight. Preserve the card geometry,
+   keep the cover sharp, and sample the wallpaper only beneath the text area. */
 .jd-bookshelf .jd-story-card{
-  border:1px solid rgba(255,255,255,.072);
+  border:1px solid transparent!important;
   border-radius:15px;
-  background:rgba(255,255,255,.016);
-  box-shadow:0 4px 14px rgba(0,0,0,.13)!important;
+  background:transparent;
+  box-shadow:0 4px 14px rgba(0,0,0,.10)!important;
 }
 .jd-bookshelf .jd-story-card:hover,
 .jd-bookshelf .jd-story-card:focus-within{
-  border-color:rgba(255,255,255,.14);
-  box-shadow:0 7px 20px rgba(0,0,0,.16)!important;
+  border-color:transparent!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.13)!important;
 }
-/* Wide, softly feathered corner highlights, with no continuous silver line.
-   The mask cuts the light out of the portrait and body; it is never interactive. */
-@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
-  .jd-bookshelf .jd-story-card::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    padding:2.4px;
-    border-radius:inherit;
-    pointer-events:none;
-    z-index:3;
-    background:
-      radial-gradient(ellipse 63% 19% at 11% 0%,rgba(255,255,255,.47),rgba(255,255,255,.12) 36%,transparent 86%),
-      radial-gradient(ellipse 15% 42% at 0% 9%,rgba(255,255,255,.23),transparent 86%),
-      radial-gradient(ellipse 64% 20% at 91% 100%,rgba(255,255,255,.30),rgba(255,255,255,.08) 39%,transparent 89%),
-      radial-gradient(ellipse 17% 42% at 100% 91%,rgba(255,255,255,.19),transparent 84%);
-    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-    -webkit-mask-composite:xor;
-    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-    mask-composite:exclude;
-  }
-}
-/* No hard line at the junction between cover and clear material. */
+/* Material comes from broad, diffuse light rather than a painted perimeter. */
 .jd-bookshelf .jd-story-card .jd-cover{
   border-bottom:0;
 }
 .jd-bookshelf .jd-story-card .jd-card-body{
   border-top:1px solid transparent;
   background:
-    radial-gradient(ellipse at 3% 0%,rgba(255,255,255,.105),transparent 65%),
-    linear-gradient(171deg,rgba(255,255,255,.026),transparent 39%),
-    linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.25));
-  -webkit-backdrop-filter:blur(5px) saturate(133%);
-  backdrop-filter:blur(5px) saturate(133%);
-  box-shadow:inset 0 -9px 15px -13px rgba(255,255,255,.22);
+    radial-gradient(ellipse at 24% 8%,rgba(255,255,255,.10),transparent 76%),
+    linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.23));
+  -webkit-backdrop-filter:blur(5px) saturate(135%);
+  backdrop-filter:blur(5px) saturate(135%);
+  box-shadow:none;
 }
 .jd-bookshelf .jd-story-card .jd-card-body h3{
   color:rgba(255,250,246,.99)!important;
@@ -2622,11 +2598,10 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   color:rgba(243,236,230,.77)!important;
   text-shadow:0 1px 3px rgba(0,0,0,.33)!important;
 }
-/* This layer is limited to the text area; no expensive refraction on portraits. */
 @media(max-width:650px){
   .jd-bookshelf .jd-story-card{
     border-radius:12px;
-    box-shadow:0 4px 11px rgba(0,0,0,.11)!important;
+    box-shadow:0 4px 11px rgba(0,0,0,.08)!important;
   }
   .jd-bookshelf .jd-story-card .jd-card-body{
     -webkit-backdrop-filter:blur(3px) saturate(125%);
@@ -2637,14 +2612,11 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
     transform:none;
   }
 }
-/* Keep organization and drag feedback intact; the glass never masks the marker. */
+/* Only functional feedback is allowed to have an outline. */
 .jd-bookshelf.jd-organizing .jd-story-card.jd-selected{
   outline:1px solid rgba(242,218,184,.46);
   outline-offset:-1px;
   box-shadow:0 0 0 1px rgba(242,218,184,.055),0 8px 22px rgba(0,0,0,.10)!important;
-}
-.jd-bookshelf.jd-custom-sort .jd-story-card:is(.jd-reorder-before,.jd-reorder-after)::before{
-  opacity:0;
 }
 .jd-bookshelf.jd-custom-sort .jd-story-card.jd-reorder-before{
   border-color:var(--shelf-accent)!important;
@@ -2669,4 +2641,4 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
     background:rgba(22,22,24,.88);
   }
 }
-/* ===== /DW2 clear glass gallery · v1.7.9 ===== */
+/* ===== /DW2 frameless clear material · v1.7.10 ===== */
