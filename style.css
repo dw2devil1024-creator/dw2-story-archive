@@ -466,6 +466,15 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   height:13px;
 }
 
+/* A slender four-point sparkle, consistent with the pin and crop line icons. */
+.jd-bookshelf .jd-card-tools .jd-favorite svg{
+  width:14px;
+  height:14px;
+}
+.jd-bookshelf .jd-card-tools .jd-favorite[aria-pressed="true"] svg path{
+  fill:currentColor;
+}
+
 .jd-save-count{
   left:6px;
   bottom:6px;
@@ -1050,6 +1059,11 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-card-tools .jd-icon-button svg{
     width:10.5px;
     height:10.5px;
+  }
+
+  .jd-bookshelf .jd-card-tools .jd-favorite svg{
+    width:12px;
+    height:12px;
   }
 
   .jd-open-chat strong{
