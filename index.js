@@ -1,5 +1,5 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
-import { pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js';
+import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js';
 import { BOOKSHELF_VERSION, createVersionManager } from './versions.js';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
@@ -407,7 +407,7 @@ function updateCounts(key, count) {
         const badge = item.querySelector('.jd-save-count');
         if (badge) badge.textContent = count === null ? '查看存档' : count ? `${count} 个存档` : '开始新故事';
         const action = item.querySelector('.jd-card-action');
-        if (action) action.textContent = '查看存档 ↗';
+        if (action) action.textContent = '查看存档';
     }
 }
 
@@ -776,7 +776,7 @@ function card(entity, shell) {
     const name = element('h3', '', entity.name); name.title = entity.name;
     const tags = element('p', 'jd-card-tags', entity.assistant ? '随手聊聊 · 工具' : entity.tags.slice(0, 2).join(' / ') || (entity.kind === 'group' ? '群像故事' : '角色故事'));
     const bottom = element('div', 'jd-card-bottom');
-    bottom.append(element('small', 'jd-last-played', entity.assistant ? '酒馆助手' : dateLabel(entity.last)), element('span', 'jd-card-action', '打开 ↗'));
+    bottom.append(element('small', 'jd-last-played', entity.assistant ? '酒馆助手' : dateLabel(entity.last)), element('span', 'jd-card-action', '打开'));
     text.append(name, tags, bottom); main.append(image, text); item.append(main);
     const actions = element('div', 'jd-card-tools');
     if (!entity.assistant) {
@@ -906,7 +906,7 @@ function createShelf(isHome = false) {
     const next = button('下一页', 'jd-text-button', () => turnPage(1));
     const sizeLabel = element('label', 'jd-page-size-label');
     const size = element('select', 'jd-page-size'); size.setAttribute('aria-label', '每页卡片数量');
-    for (const value of [20, 40]) { const option = element('option', '', `${value} 张 / 页`); option.value = String(value); size.append(option); }
+    for (const value of PAGE_SIZES) { const option = element('option', '', `${value} 张 / 页`); option.value = String(value); size.append(option); }
     size.value = String(settings().pageSize);
     size.addEventListener('change', () => {
         settings().pageSize = pageSize(size.value); save();
