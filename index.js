@@ -56,16 +56,24 @@ function element(tag, className = '', text = '') {
 }
 function button(text, className, click, title) {
     const el = element('button', className, text); el.type = 'button';
-    if (text === '⌖' || className.split(' ').includes('jd-pin')) {
+    const iconClasses = className.split(' ');
+    const favoriteIcon = iconClasses.includes('jd-favorite');
+    if (text === '⌖' || iconClasses.includes('jd-pin') || favoriteIcon) {
         el.textContent = '';
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18');
         svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
         svg.setAttribute('stroke-width', '1.5'); svg.setAttribute('stroke-linecap', 'round');
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', text === '⌖'
-            ? 'M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12'
-            : 'M9 3h6v6l3 4v2H6v-2l3-4V3M12 15v6');
+        path.setAttribute('d', favoriteIcon
+            ? 'M12 2.5 Q13.8 10.2 21.5 12 Q13.8 13.8 12 21.5 Q10.2 13.8 2.5 12 Q10.2 10.2 12 2.5 Z'
+            : text === '⌖'
+                ? 'M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12'
+                : 'M9 3h6v6l3 4v2H6v-2l3-4V3M12 15v6');
+        if (favoriteIcon) {
+            svg.setAttribute('stroke-width', '1.65');
+            svg.setAttribute('stroke-linejoin', 'round');
+        }
         svg.append(path); el.append(svg);
     }
     if (title) { el.title = title; el.setAttribute('aria-label', title); }
@@ -794,10 +802,11 @@ function card(entity, shell) {
         pin.setAttribute('aria-pressed', String(pinned));
         actions.append(pin);
     }
-    const favorite = button(isFavorite(entity, settings()) ? '★' : '☆', 'jd-icon-button jd-favorite', () => {
+    const favored = isFavorite(entity, settings());
+    const favorite = button('', 'jd-icon-button jd-favorite', () => {
         settings().favorites[entity.key] = !isFavorite(entity, settings()); save(); for (const view of shells) view.draw();
-    }, `收藏${entity.name}`);
-    favorite.setAttribute('aria-pressed', String(isFavorite(entity, settings()))); actions.append(favorite);
+    }, `${favored ? '取消收藏' : '收藏'}${entity.name}`);
+    favorite.setAttribute('aria-pressed', String(favored)); actions.append(favorite);
     if (entity.kind === 'char' || imageSource(entity)) actions.append(button('⌖', 'jd-icon-button', () => editCrop(entity), `调整或更换${entity.name}的封面`));
     item.append(actions);
     shell.visible.set(entity.key, item);
