@@ -2558,122 +2558,92 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 }
 /* ===== /DW2 zoomable cover crop · v1.7.3 ===== */
 
-/* ===== DW2 liquid glass gallery · v1.7.8 =====
-   Character cards only. No backdrop filter on the portrait or the entire grid:
-   the small information panel supplies a clear, low-cost glass surface.
-   Subtle directional highlights emulate a polished glass edge without SVG
-   displacement filters, animations, or theme-dependent tint. */
+/* ===== DW2 clear glass gallery · v1.7.9 =====
+   Clear material, not a chrome frame. Keep the portrait sharp and retain the
+   original tool controls. The soft bevel is a single static optical highlight,
+   rather than two contrasting strokes around every card. */
 .jd-bookshelf .jd-story-card{
-  border:1px solid rgba(209,232,249,.20);
+  border:1px solid rgba(255,255,255,.072);
   border-radius:15px;
-  background:linear-gradient(155deg,rgba(238,248,255,.035),rgba(17,27,41,.055));
-  box-shadow:0 5px 15px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.11)!important;
+  background:rgba(255,255,255,.016);
+  box-shadow:0 4px 14px rgba(0,0,0,.13)!important;
 }
-
-/* Rounded, directional specular rim. No element participates in hit testing. */
-.jd-bookshelf .jd-story-card::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:4;
-  pointer-events:none;
-  border-radius:inherit;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.42),
-             inset 1px 0 1px rgba(216,240,255,.18),
-             inset -1px -1px 1px rgba(185,218,247,.20);
+.jd-bookshelf .jd-story-card:hover,
+.jd-bookshelf .jd-story-card:focus-within{
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 7px 20px rgba(0,0,0,.16)!important;
 }
+/* Wide, softly feathered corner highlights, with no continuous silver line.
+   The mask cuts the light out of the portrait and body; it is never interactive. */
 @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
-  .jd-bookshelf .jd-story-card::after{
+  .jd-bookshelf .jd-story-card::before{
     content:"";
     position:absolute;
     inset:0;
-    padding:1px;
-    z-index:4;
+    padding:2.4px;
     border-radius:inherit;
     pointer-events:none;
-    background:linear-gradient(137deg,
-      rgba(249,253,255,.87) 0%,rgba(220,240,255,.46) 12%,
-      rgba(168,214,245,.12) 32%,rgba(255,255,255,.055) 52%,
-      rgba(163,208,245,.24) 80%,rgba(234,247,255,.68) 100%);
+    z-index:3;
+    background:
+      radial-gradient(ellipse 63% 19% at 11% 0%,rgba(255,255,255,.47),rgba(255,255,255,.12) 36%,transparent 86%),
+      radial-gradient(ellipse 15% 42% at 0% 9%,rgba(255,255,255,.23),transparent 86%),
+      radial-gradient(ellipse 64% 20% at 91% 100%,rgba(255,255,255,.30),rgba(255,255,255,.08) 39%,transparent 89%),
+      radial-gradient(ellipse 17% 42% at 100% 91%,rgba(255,255,255,.19),transparent 84%);
     -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
     -webkit-mask-composite:xor;
     mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
     mask-composite:exclude;
   }
 }
-.jd-bookshelf .jd-story-card:hover,
-.jd-bookshelf .jd-story-card:focus-within{
-  border-color:rgba(217,240,255,.44);
-  box-shadow:0 9px 22px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.16)!important;
-}
-/* Art remains sharp. A soft junction replaces the opaque seam. */
+/* No hard line at the junction between cover and clear material. */
 .jd-bookshelf .jd-story-card .jd-cover{
   border-bottom:0;
 }
 .jd-bookshelf .jd-story-card .jd-card-body{
-  border-top:1px solid rgba(218,239,255,.18);
+  border-top:1px solid transparent;
   background:
-    linear-gradient(135deg,rgba(233,248,255,.12),rgba(171,210,238,.035) 38%,rgba(255,255,255,.018) 72%),
-    linear-gradient(180deg,rgba(9,15,23,.13),rgba(9,15,23,.26));
-  -webkit-backdrop-filter:blur(3px) saturate(115%);
-  backdrop-filter:blur(3px) saturate(115%);
+    radial-gradient(ellipse at 3% 0%,rgba(255,255,255,.105),transparent 65%),
+    linear-gradient(171deg,rgba(255,255,255,.026),transparent 39%),
+    linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.25));
+  -webkit-backdrop-filter:blur(5px) saturate(133%);
+  backdrop-filter:blur(5px) saturate(133%);
+  box-shadow:inset 0 -9px 15px -13px rgba(255,255,255,.22);
 }
 .jd-bookshelf .jd-story-card .jd-card-body h3{
-  color:#fffaf7!important;
-  text-shadow:0 1px 4px rgba(0,0,0,.50)!important;
+  color:rgba(255,250,246,.99)!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.40)!important;
 }
-.jd-bookshelf .jd-story-card .jd-card-tags,
+.jd-bookshelf .jd-story-card .jd-card-tags{
+  color:rgba(245,240,235,.91)!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.35)!important;
+}
 .jd-bookshelf .jd-story-card .jd-last-played,
 .jd-bookshelf .jd-story-card .jd-card-action{
-  color:rgba(248,246,244,.86)!important;
-  text-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+  color:rgba(243,236,230,.77)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.33)!important;
 }
-/* Small glass controls. Preserve the original active-state warm gold. */
-.jd-bookshelf .jd-story-card .jd-card-tools .jd-icon-button{
-  border:1px solid rgba(230,242,255,.26)!important;
-  background:linear-gradient(145deg,rgba(238,248,255,.18),rgba(12,22,34,.25))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 2px 5px rgba(0,0,0,.12)!important;
-  color:rgba(255,255,255,.83)!important;
-  -webkit-backdrop-filter:blur(4px) saturate(112%);
-  backdrop-filter:blur(4px) saturate(112%);
-}
-.jd-bookshelf .jd-story-card .jd-card-tools .jd-icon-button[aria-pressed=true]{
-  border-color:rgba(255,232,196,.50)!important;
-  background:linear-gradient(145deg,rgba(255,230,193,.20),rgba(84,60,37,.24))!important;
-  color:rgba(255,232,196,.99)!important;
-  box-shadow:inset 0 1px 0 rgba(255,248,232,.30),0 2px 5px rgba(0,0,0,.12)!important;
-}
-.jd-bookshelf .jd-story-card .jd-save-count{
-  border-color:rgba(226,241,254,.24);
-  background:linear-gradient(145deg,rgba(239,248,255,.10),rgba(12,21,31,.36));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
-  color:rgba(255,250,247,.90);
-}
+/* This layer is limited to the text area; no expensive refraction on portraits. */
 @media(max-width:650px){
   .jd-bookshelf .jd-story-card{
-    border-radius:13px;
-    box-shadow:0 4px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.10)!important;
+    border-radius:12px;
+    box-shadow:0 4px 11px rgba(0,0,0,.11)!important;
   }
   .jd-bookshelf .jd-story-card .jd-card-body{
-    -webkit-backdrop-filter:blur(2px) saturate(110%);
-    backdrop-filter:blur(2px) saturate(110%);
+    -webkit-backdrop-filter:blur(3px) saturate(125%);
+    backdrop-filter:blur(3px) saturate(125%);
   }
   .jd-bookshelf .jd-story-card:hover,
   .jd-bookshelf .jd-story-card:focus-within{
     transform:none;
   }
 }
+/* Keep organization and drag feedback intact; the glass never masks the marker. */
 .jd-bookshelf.jd-organizing .jd-story-card.jd-selected{
-  outline:1px solid rgba(242,218,184,.62);
+  outline:1px solid rgba(242,218,184,.46);
   outline-offset:-1px;
-  box-shadow:0 0 0 1px rgba(242,218,184,.08),0 8px 22px rgba(0,0,0,.10)!important;
+  box-shadow:0 0 0 1px rgba(242,218,184,.055),0 8px 22px rgba(0,0,0,.10)!important;
 }
-.jd-bookshelf.jd-organizing .jd-story-card.jd-selected::after{
-  opacity:.4;
-}
-/* Keep long-press sorting markers stronger than the decorative rim. */
-.jd-bookshelf.jd-custom-sort .jd-story-card:is(.jd-reorder-before,.jd-reorder-after)::before,
-.jd-bookshelf.jd-custom-sort .jd-story-card:is(.jd-reorder-before,.jd-reorder-after)::after{
+.jd-bookshelf.jd-custom-sort .jd-story-card:is(.jd-reorder-before,.jd-reorder-after)::before{
   opacity:0;
 }
 .jd-bookshelf.jd-custom-sort .jd-story-card.jd-reorder-before{
@@ -2684,11 +2654,19 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   border-color:var(--shelf-accent)!important;
   box-shadow:inset 0 -3px 0 var(--shelf-accent),0 5px 14px rgba(0,0,0,.12)!important;
 }
+@media(max-width:650px){
+  .jd-bookshelf.jd-custom-sort .jd-story-card.jd-reorder-before{
+    box-shadow:inset 0 2px 0 var(--shelf-accent),0 5px 14px rgba(0,0,0,.065)!important;
+  }
+  .jd-bookshelf.jd-custom-sort .jd-story-card.jd-reorder-after{
+    box-shadow:inset 0 -2px 0 var(--shelf-accent),0 5px 14px rgba(0,0,0,.065)!important;
+  }
+}
 @media(prefers-reduced-transparency:reduce){
   .jd-bookshelf .jd-story-card .jd-card-body{
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
-    background:rgba(20,25,33,.85);
+    background:rgba(22,22,24,.88);
   }
 }
-/* ===== /DW2 liquid glass gallery · v1.7.8 ===== */
+/* ===== /DW2 clear glass gallery · v1.7.9 ===== */
