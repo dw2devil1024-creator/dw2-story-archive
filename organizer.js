@@ -1,8 +1,14 @@
 import { NO_TAGS, isTagScope, tagFromScope, tagScope } from './core.js';
 
 /* Flat, display-only folders. Character files and chat metadata stay with ST. */
-export const PAGE_SIZES = [20, 40];
-export const pageSize = value => PAGE_SIZES.includes(Number(value)) ? Number(value) : 20;
+export const PAGE_SIZES = [21, 22, 42];
+export function pageSize(value) {
+    const n = Number(value);
+    // Preserve the user's existing small/large preference across the update.
+    if (n === 20) return 21;
+    if (n === 40) return 42;
+    return PAGE_SIZES.includes(n) ? n : 21;
+}
 export function pageWindow(items, page, size) {
     size = pageSize(size);
     const pages = Math.max(1, Math.ceil(items.length / size));
