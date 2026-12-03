@@ -1,11 +1,11 @@
 import { NO_TAGS, isTagScope, tagFromScope, tagScope } from './core.js';
 
 /* Flat, display-only folders. Character files and chat metadata stay with ST. */
-export const PAGE_SIZES = [21, 22, 42];
+export const PAGE_SIZES = [21, 42];
 export function pageSize(value) {
     const n = Number(value);
     // Preserve the user's existing small/large preference across the update.
-    if (n === 20) return 21;
+    if (n === 20 || n === 22) return 21;
     if (n === 40) return 42;
     return PAGE_SIZES.includes(n) ? n : 21;
 }
