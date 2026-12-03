@@ -2558,61 +2558,101 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 }
 /* ===== /DW2 zoomable cover crop · v1.7.3 ===== */
 
-/* ===== DW2 frameless clear material · v1.7.10 =====
-   No decorative rim, outline or edge highlight. Preserve the card geometry,
-   keep the cover sharp, and sample the wallpaper only beneath the text area. */
+/* ===== DW2 clear crystal gallery · v1.7.11 =====
+   A transparent glass substrate, with the photograph inset into it.
+   The broad directional reflection is part of the surface, not a painted
+   contour. Keep the background detail readable through the whole substrate.
+   One inexpensive backdrop filter per card; no SVG refraction, JS, or animation. */
 .jd-bookshelf .jd-story-card{
+  --jd-glass-inset:5px;
   border:1px solid transparent!important;
-  border-radius:15px;
-  background:transparent;
-  box-shadow:0 4px 14px rgba(0,0,0,.10)!important;
+  border-radius:17px;
+  padding:var(--jd-glass-inset);
+  background:
+    radial-gradient(ellipse 105% 48% at 6% 0%,
+      rgba(255,255,255,.20),rgba(255,255,255,.055) 47%,transparent 82%),
+    linear-gradient(150deg,rgba(255,255,255,.035) 0%,
+      transparent 48%,rgba(255,255,255,.075) 100%),
+    rgba(255,255,255,.018);
+  -webkit-backdrop-filter:blur(1px) saturate(140%) brightness(1.10);
+  backdrop-filter:blur(1px) saturate(140%) brightness(1.10);
+  box-shadow:
+    0 5px 15px rgba(0,0,0,.17),
+    inset 0 1.5px 3px rgba(255,255,255,.19),
+    inset 0 -2px 5px rgba(0,0,0,.13)!important;
 }
 .jd-bookshelf .jd-story-card:hover,
 .jd-bookshelf .jd-story-card:focus-within{
   border-color:transparent!important;
-  box-shadow:0 7px 20px rgba(0,0,0,.13)!important;
+  box-shadow:
+    0 8px 19px rgba(0,0,0,.19),
+    inset 0 1.5px 3px rgba(255,255,255,.22),
+    inset 0 -2px 5px rgba(0,0,0,.13)!important;
 }
-/* Material comes from broad, diffuse light rather than a painted perimeter. */
+/* The cover has its own rounded corners rather than occupying the glass edge. */
+.jd-bookshelf .jd-story-card .jd-open-card{
+  background:transparent!important;
+  border-radius:calc(17px - var(--jd-glass-inset));
+}
 .jd-bookshelf .jd-story-card .jd-cover{
   border-bottom:0;
+  border-radius:calc(17px - var(--jd-glass-inset));
 }
 .jd-bookshelf .jd-story-card .jd-card-body{
-  border-top:1px solid transparent;
-  background:
-    radial-gradient(ellipse at 24% 8%,rgba(255,255,255,.10),transparent 76%),
-    linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.23));
-  -webkit-backdrop-filter:blur(5px) saturate(135%);
-  backdrop-filter:blur(5px) saturate(135%);
+  border-top:0;
+  padding:9px 4px 3px;
+  background:linear-gradient(180deg,rgba(0,0,0,.055),rgba(0,0,0,.17));
+  border-radius:0 0 10px 10px;
   box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.jd-bookshelf .jd-story-card .jd-card-tools{
+  top:calc(6px + var(--jd-glass-inset));
+  right:calc(6px + var(--jd-glass-inset));
 }
 .jd-bookshelf .jd-story-card .jd-card-body h3{
   color:rgba(255,250,246,.99)!important;
-  text-shadow:0 1px 5px rgba(0,0,0,.40)!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.48)!important;
 }
 .jd-bookshelf .jd-story-card .jd-card-tags{
   color:rgba(245,240,235,.91)!important;
-  text-shadow:0 1px 4px rgba(0,0,0,.35)!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.42)!important;
 }
 .jd-bookshelf .jd-story-card .jd-last-played,
 .jd-bookshelf .jd-story-card .jd-card-action{
-  color:rgba(243,236,230,.77)!important;
-  text-shadow:0 1px 3px rgba(0,0,0,.33)!important;
+  color:rgba(243,236,230,.80)!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.40)!important;
 }
 @media(max-width:650px){
   .jd-bookshelf .jd-story-card{
-    border-radius:12px;
-    box-shadow:0 4px 11px rgba(0,0,0,.08)!important;
+    --jd-glass-inset:3px;
+    border-radius:13px;
+    -webkit-backdrop-filter:blur(.6px) saturate(136%) brightness(1.10);
+    backdrop-filter:blur(.6px) saturate(136%) brightness(1.10);
+    box-shadow:
+      0 4px 10px rgba(0,0,0,.15),
+      inset 0 1.25px 2.5px rgba(255,255,255,.19),
+      inset 0 -1.5px 4px rgba(0,0,0,.13)!important;
+  }
+  .jd-bookshelf .jd-story-card .jd-open-card,
+  .jd-bookshelf .jd-story-card .jd-cover{
+    border-radius:calc(13px - var(--jd-glass-inset));
   }
   .jd-bookshelf .jd-story-card .jd-card-body{
-    -webkit-backdrop-filter:blur(3px) saturate(125%);
-    backdrop-filter:blur(3px) saturate(125%);
+    padding:8px 5px 4px;
+    border-radius:0 0 9px 9px;
+  }
+  .jd-bookshelf .jd-story-card .jd-card-tools{
+    top:calc(4px + var(--jd-glass-inset));
+    right:calc(4px + var(--jd-glass-inset));
   }
   .jd-bookshelf .jd-story-card:hover,
   .jd-bookshelf .jd-story-card:focus-within{
     transform:none;
   }
 }
-/* Only functional feedback is allowed to have an outline. */
+/* Keep functional selection and drag markers above the optical surface. */
 .jd-bookshelf.jd-organizing .jd-story-card.jd-selected{
   outline:1px solid rgba(242,218,184,.46);
   outline-offset:-1px;
@@ -2635,10 +2675,10 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   }
 }
 @media(prefers-reduced-transparency:reduce){
-  .jd-bookshelf .jd-story-card .jd-card-body{
+  .jd-bookshelf .jd-story-card{
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
-    background:rgba(22,22,24,.88);
+    background:rgba(22,22,24,.90);
   }
 }
-/* ===== /DW2 frameless clear material · v1.7.10 ===== */
+/* ===== /DW2 clear crystal gallery · v1.7.11 ===== */
