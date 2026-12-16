@@ -2830,3 +2830,39 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-bookshelf .jd-veil-page-center{gap:1px;}
 }
 /* ===== /DW2 Veil archive interior ===== */
+
+/* ===== DW2 Veil v1.7.20: optical alignment ===== */
+/* Use one grid cell for input and icon, avoiding the host's SVG transforms. */
+.jd-bookshelf .jd-veil-search{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-items:center!important;position:relative!important;
+}
+.jd-bookshelf .jd-veil-search>.jd-veil-icon{
+  position:relative!important;grid-area:1/1!important;
+  align-self:center!important;justify-self:start!important;
+  inset:auto!important;transform:none!important;translate:none!important;
+  margin:0 0 0 11px!important;padding:0!important;
+  line-height:1!important;pointer-events:none!important;
+}
+.jd-bookshelf .jd-veil-search>.jd-search{
+  grid-area:1/1!important;align-self:center!important;
+  margin:0!important;line-height:1.5!important;
+}
+.jd-bookshelf>.jd-pager{align-items:center!important;}
+.jd-bookshelf>.jd-pager>.jd-veil-page-index,
+.jd-bookshelf>.jd-pager>.jd-veil-page-center,
+.jd-bookshelf>.jd-pager>.jd-page-size-label{
+  align-self:center!important;margin:0!important;
+  display:flex!important;align-items:center!important;min-height:34px;
+}
+.jd-bookshelf>.jd-pager>.jd-veil-page-index{line-height:1!important;padding:0!important;}
+.jd-bookshelf .jd-page-label{align-items:center!important;margin:0!important;line-height:1!important;}
+.jd-bookshelf .jd-page-label .jd-veil-number,
+.jd-bookshelf .jd-page-label .jd-veil-page-slash{line-height:1!important;margin:0!important;padding:0!important;}
+.jd-bookshelf .jd-page-size-label>.jd-veil-icon{display:none!important;}
+.jd-bookshelf .jd-page-size-label>.jd-page-size{
+  appearance:none!important;-webkit-appearance:none!important;
+  background-image:none!important;padding:0 2px!important;
+  line-height:1.3!important;margin:0!important;
+}
+/* ===== /DW2 Veil optical alignment ===== */

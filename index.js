@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.19';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.20';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -962,7 +962,7 @@ function createShelf(isHome = false) {
     const pageIndex = element('span', 'jd-veil-page-index jd-veil-latin', 'INDEX');
     const pageCenter = element('div', 'jd-veil-page-center');
     pageCenter.append(previous, pageLabel, next);
-    sizeLabel.append(size, shelfIcon('down'));
+    sizeLabel.append(size);
     pager.append(pageIndex, pageCenter, sizeLabel);
     // Independent shelf masthead, only on the homepage. The host theme owns its header.
     if (isHome) {
