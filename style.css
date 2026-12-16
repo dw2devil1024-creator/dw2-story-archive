@@ -2307,7 +2307,7 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 .jd-shelf-dialog,
 #jd-bookshelf-settings,
 .jd-bookshelf *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.jd-veil-number):not(.jd-veil-latin),
-.jd-shelf-dialog *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+.jd-shelf-dialog *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.jd-veil-number):not(.jd-veil-latin),
 #jd-bookshelf-settings *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands){
   font-family:'Noto Serif SC','Songti SC','STSong','Source Han Serif SC','Noto Serif CJK SC',serif!important;
 }
@@ -2687,3 +2687,146 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-edition{font-size:10px!important;}
 }
 /* ===== /DW2 Veil masthead ===== */
+
+/* ===== DW2 Veil v1.7.19: archive interior and editorial pagination ===== */
+/* Archive-only styles: preserve the existing dialog material and scroll layout. */
+.jd-archives-dialog .jd-veil-icon{
+  display:block!important;width:17px!important;height:17px!important;
+  flex:0 0 auto;pointer-events:none;fill:none;stroke:currentColor;
+}
+.jd-archives-dialog .jd-dialog-head{
+  align-items:flex-start!important;gap:10px!important;
+  padding:15px 15px 10px!important;background:transparent!important;
+  border-bottom:0!important;
+}
+.jd-archives-dialog .jd-archive-masthead{flex:1 1 auto;min-width:0;}
+.jd-archives-dialog .jd-archive-kicker{
+  display:block;font:400 9px/1.5 Georgia,serif!important;
+  letter-spacing:.15em!important;color:#d7c09b!important;
+  margin:0 0 7px!important;
+}
+.jd-archives-dialog .jd-archive-title-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:9px;min-width:0;
+}
+.jd-archives-dialog .jd-archive-title-row h2{
+  min-width:0;overflow-wrap:anywhere;font-size:21px!important;
+  font-weight:500!important;letter-spacing:.02em!important;
+}
+.jd-archives-dialog .jd-archive-edition{
+  flex:none;font:italic 400 14px/1.2 "Cormorant Garamond",Georgia,serif!important;
+  color:var(--shelf-muted)!important;white-space:nowrap;
+}
+.jd-archives-dialog .jd-dialog-body{padding-top:4px!important;}
+.jd-archives-dialog .jd-archive-toolbar{
+  flex-wrap:nowrap!important;gap:7px!important;margin:0 0 4px!important;
+  padding:0 0 8px!important;border-bottom:1px solid var(--shelf-line);
+}
+.jd-archives-dialog .jd-archive-toolbar .jd-dialog-intro{
+  font-size:11px!important;opacity:1!important;color:var(--shelf-muted)!important;
+}
+.jd-archives-dialog .jd-dialog-intro .jd-veil-number{
+  font-family:Georgia,serif!important;font-size:23px!important;
+  font-weight:400!important;letter-spacing:-.05em!important;
+  line-height:1;color:var(--shelf-ink)!important;
+}
+.jd-archives-dialog .jd-archive-toolbar>.jd-new-chat{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
+  padding:4px 3px!important;min-height:36px!important;font-size:12px!important;
+  color:#e1cda9!important;border:0!important;background:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;
+}
+.jd-archives-dialog .jd-save-list{gap:0!important;}
+.jd-archives-dialog .jd-save-row,
+.jd-archives-dialog .jd-save-row:hover{
+  flex:0 0 auto;position:relative!important;display:block!important;
+  margin:0!important;padding:12px 2px 13px!important;
+  border:0!important;border-bottom:1px solid var(--shelf-line)!important;
+  border-radius:0!important;background:none!important;box-shadow:none!important;
+}
+.jd-archives-dialog .jd-save-row:last-child{border-bottom:0!important;}
+.jd-archives-dialog .jd-open-chat{width:100%!important;min-width:0!important;}
+.jd-archives-dialog .jd-archive-serial{
+  display:flex;align-items:baseline;gap:3px;padding-right:76px;
+  min-height:22px;color:#cdb58e!important;
+  font:400 9px/1.4 Georgia,serif!important;letter-spacing:.12em!important;
+}
+.jd-archives-dialog .jd-archive-serial .jd-veil-number{
+  font-family:Georgia,serif!important;font-size:14px!important;
+  letter-spacing:0!important;font-style:italic!important;
+}
+.jd-archives-dialog .jd-open-chat>strong{
+  padding-right:0!important;margin-top:5px!important;margin-bottom:3px!important;
+  font-size:17px!important;line-height:1.45!important;
+}
+.jd-archives-dialog .jd-open-chat>small{padding-right:0!important;font-size:10px!important;line-height:1.6!important;}
+.jd-archives-dialog .jd-save-preview{margin-top:7px!important;font-size:13px!important;line-height:1.65!important;}
+.jd-archives-dialog .jd-save-tools{top:7px!important;right:1px!important;gap:3px!important;}
+.jd-archives-dialog :is(.jd-archive-close,.jd-edit-alias,.jd-delete-chat,.jd-delete-character,.jd-archive-refresh){
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:32px!important;width:32px!important;height:34px!important;min-height:34px!important;
+  padding:0!important;border:0!important;border-radius:3px!important;
+  background:none!important;box-shadow:none!important;
+  color:var(--shelf-ink)!important;opacity:.72;
+}
+.jd-archives-dialog :is(.jd-archive-close,.jd-edit-alias,.jd-delete-chat,.jd-delete-character,.jd-archive-refresh):hover{opacity:1!important;background:none!important;}
+.jd-archives-dialog .jd-delete-character{color:#cbaaa3!important;margin-left:auto!important;}
+.jd-archives-dialog :is(.jd-delete-chat,.jd-delete-character):focus-visible,
+.jd-archives-dialog :is(.jd-archive-close,.jd-edit-alias,.jd-archive-refresh,.jd-open-chat,.jd-new-chat,.jd-open-native):focus-visible{
+  outline:1px solid #d7c09b!important;outline-offset:-2px!important;
+}
+.jd-archives-dialog .jd-dialog-footer{
+  display:flex!important;align-items:center;justify-content:flex-start!important;
+  flex-wrap:nowrap!important;gap:10px!important;margin-top:7px!important;
+  padding-top:7px!important;
+}
+.jd-archives-dialog .jd-dialog-footer>.jd-open-native{
+  min-width:0!important;white-space:normal!important;font-size:11px!important;
+}
+.jd-bookshelf>.jd-pager{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center!important;gap:4px!important;opacity:1!important;
+  margin-top:15px!important;padding:4px 0!important;border:0!important;
+}
+.jd-bookshelf>.jd-pager[hidden]{display:none!important;}
+.jd-bookshelf .jd-veil-page-index{
+  justify-self:start;white-space:nowrap;
+  font:italic 400 11px/1.4 "Cormorant Garamond",Georgia,serif!important;
+  letter-spacing:.14em!important;color:var(--shelf-muted)!important;
+}
+.jd-bookshelf .jd-veil-page-center{display:flex;align-items:center;justify-content:center;gap:3px;}
+.jd-bookshelf .jd-page-label{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;}
+.jd-bookshelf .jd-page-label .jd-veil-number{
+  font-family:Georgia,serif!important;font-weight:400!important;
+  font-variant-numeric:normal!important;letter-spacing:-.04em!important;
+}
+.jd-bookshelf .jd-veil-page-current{font-size:20px!important;color:#e4cda5!important;}
+.jd-bookshelf .jd-veil-page-total{font-size:14px!important;color:var(--shelf-muted)!important;}
+.jd-bookshelf .jd-veil-page-slash{font-size:12px!important;color:var(--shelf-muted)!important;}
+.jd-bookshelf .jd-veil-page-arrow{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:30px!important;min-width:30px!important;height:34px!important;min-height:34px!important;
+  padding:0!important;margin:0!important;color:var(--shelf-ink)!important;
+  border:0!important;background:none!important;box-shadow:none!important;
+}
+.jd-bookshelf .jd-veil-page-arrow:disabled{opacity:.28!important;}
+.jd-bookshelf .jd-veil-page-arrow .jd-veil-icon{width:15px!important;height:15px!important;}
+.jd-bookshelf .jd-page-size-label{position:relative;justify-self:end;min-width:0;margin:0!important;}
+.jd-bookshelf .jd-page-size-label>.jd-veil-icon{
+  position:absolute;right:1px;top:50%;transform:translateY(-50%);
+  width:12px!important;height:12px!important;pointer-events:none;color:var(--shelf-muted);
+}
+.jd-bookshelf .jd-page-size-label>.jd-page-size{
+  appearance:none!important;-webkit-appearance:none!important;
+  min-height:34px!important;width:auto!important;max-width:100%;
+  padding:4px 16px 4px 2px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:var(--shelf-ink)!important;font-size:11px!important;cursor:pointer;
+}
+@media(max-width:350px){
+  .jd-archives-dialog .jd-archive-edition{font-size:12px!important;}
+  .jd-archives-dialog .jd-archive-title-row h2{font-size:19px!important;}
+  .jd-bookshelf .jd-veil-page-arrow{min-width:26px!important;width:26px!important;}
+  .jd-bookshelf .jd-veil-page-center{gap:1px;}
+}
+/* ===== /DW2 Veil archive interior ===== */

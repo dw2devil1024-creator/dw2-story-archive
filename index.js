@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.18';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.19';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -65,6 +65,13 @@ const SHELF_ICONS = {
     pin: '<path class="jd-mark-fill" d="M7.2 4.2h9.6v15.6L12 16.7l-4.8 3.1z"/><path class="jd-mark-detail" d="M9.7 7.5h4.6M12 9.3v4.2m-2.1-2.1h4.2"/>',
     favorite: '<path class="jd-mark-fill" d="M12 3.6c1.3 4.3 4.1 7.1 8.4 8.4-4.3 1.3-7.1 4.1-8.4 8.4-1.3-4.3-4.1-7.1-8.4-8.4 4.3-1.3 7.1-4.1 8.4-8.4Z"/><path class="jd-mark-detail" d="m12 8.8 3.2 3.2-3.2 3.2-3.2-3.2z"/>',
     crop: '<path d="M7 3v14h14M3 7h14v14M17 7l-2 2"/>',
+    close: '<path d="m6.5 6.5 11 11m0-11-11 11"/>',
+    edit: '<path d="m5 15.8-.9 4.1 4.1-.9L19 8.2a1.5 1.5 0 0 0 0-2.1L17.9 5a1.5 1.5 0 0 0-2.1 0L5 15.8Zm8.9-8.9 3.2 3.2M5 15.8l3.2 3.2"/>',
+    trash: '<path d="M5 7h14M9 7V4.5h6V7M7 7l.7 12h8.6L17 7M10 10.5v5.5m4-5.5v5.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    prev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+    next: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+    down: '<path d="m6.5 9 5.5 5.5L17.5 9"/>',
 };
 function shelfIcon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -437,6 +444,18 @@ function showArchives(entity, cached, successMessage = '') {
     if (existing) { existing.querySelector('.jd-dialog-head button')?.focus(); return; }
     const { modal, body, notice } = dialog(entity.name);
     modal.classList.add('jd-archives-dialog'); modal.dataset.entity = entity.key;
+    const head = modal.querySelector('.jd-dialog-head');
+    const heading = head.querySelector('h2');
+    const close = head.querySelector('button');
+    const masthead = element('div', 'jd-archive-masthead');
+    const kicker = element('span', 'jd-archive-kicker jd-veil-latin', 'S.A. · STORY ARCHIVE');
+    const edition = element('span', 'jd-archive-edition jd-veil-latin', 'Collected Stories');
+    const titleRow = element('div', 'jd-archive-title-row');
+    titleRow.append(heading, edition);
+    masthead.append(kicker, titleRow);
+    head.prepend(masthead);
+    close.replaceChildren(shelfIcon('close'));
+    close.classList.add('jd-archive-close');
     const successNotice = successMessage ? `✓ ${successMessage}` : '';
     if (successNotice) {
         notice.textContent = successNotice;
@@ -449,9 +468,10 @@ function showArchives(entity, cached, successMessage = '') {
     const current = () => enabledRuntime && revision === cardsRevision && modal.isConnected && modal.open;
     const top = element('div', 'jd-archive-toolbar');
     const sub = element('p', 'jd-dialog-intro', '正在读取存档…');
-    const add = button('＋ 新聊天', 'jd-text-button jd-new-chat', () => {
+    const add = button('新故事', 'jd-text-button jd-new-chat', () => {
         safeAction(() => newChat(entity));
     }, `为${entity.name}新建聊天`);
+    add.prepend(shelfIcon('plus'));
     add.disabled = opening;
     top.append(sub, add);
     const list = element('div', 'jd-save-list'); body.append(top, list);
@@ -460,10 +480,11 @@ function showArchives(entity, cached, successMessage = '') {
     const draw = () => {
         const activeName = document.activeElement?.closest('.jd-save-row')?.dataset.filename;
         list.replaceChildren();
-        sub.textContent = rows === null ? '正在读取存档…' : `${rows.length} 个存档 · 最近游玩的排在前面`;
+        if (rows === null) sub.textContent = '正在读取存档…';
+        else sub.replaceChildren(shelfNumber(String(rows.length).padStart(2, '0')), document.createTextNode(' 个故事存档'));
         if (rows === null) { list.append(element('p', 'jd-loading', '正在读取存档列表，可以随时关闭。')); return; }
-        if (!rows.length) list.append(element('p', 'jd-empty', '还没有存档，点「＋ 新聊天」开始。'));
-        for (const row of rows) {
+        if (!rows.length) list.append(element('p', 'jd-empty', '还没有存档，点「新故事」开始。'));
+        for (const [index, row] of rows.entries()) {
             const item = element('div', 'jd-save-row'); item.dataset.filename = row.name;
             const main = button('', 'jd-open-chat', () => {
                 safeAction(async () => {
@@ -482,12 +503,14 @@ function showArchives(entity, cached, successMessage = '') {
             const previewText = row.preview || (detailsState === 'loading' ? '正在读取聊天片段…' : row.preview === '' ? '该条消息暂无可显示的正文。' : '聊天片段暂未读取，可直接打开存档。');
             const preview = element('span', `jd-save-preview${row.preview ? '' : ' jd-preview-empty'}`, previewText);
             if (row.preview) preview.title = row.preview;
-            main.append(title, detail, preview);
+            const serial = element('span', 'jd-archive-serial jd-veil-latin');
+            serial.append(shelfNumber(String(index + 1).padStart(2, '0')), document.createTextNode(' / STORY'));
+            main.append(serial, title, detail, preview);
             const tools = element('div', 'jd-save-tools');
             const edit = button('✎', 'jd-icon-button jd-edit-alias', () => editAlias(entity, row, draw), '修改显示名');
             const remove = button('', 'jd-icon-button jd-delete-chat', () => confirmDelete(entity, row, modal, current), '删除这份存档');
-            const icon = element('i', 'fa-solid fa-trash-can'); icon.setAttribute('aria-hidden', 'true');
-            remove.append(icon); edit.disabled = remove.disabled = opening;
+            edit.replaceChildren(shelfIcon('edit'));
+            remove.replaceChildren(shelfIcon('trash')); edit.disabled = remove.disabled = opening;
             tools.append(edit, remove); item.append(main, tools); list.append(item);
             if (activeName === row.name) main.focus({ preventScroll: true });
         }
@@ -510,15 +533,16 @@ function showArchives(entity, cached, successMessage = '') {
             });
         } catch (error) {
             if (current() && id === requestId) {
-                sub.textContent = rows === null ? '存档列表暂未读取' : sub.textContent;
+                if (rows === null) sub.textContent = '存档列表暂未读取';
                 if (rows === null) list.replaceChildren();
                 notice.textContent = `${error.message || '读取失败'}，可点「刷新列表」重试。`;
             }
         }
     };
     const foot = element('div', 'jd-dialog-footer');
-    foot.append(button('刷新列表', 'jd-text-button', () => { detailCache.clear(); load(true); }));
-    foot.append(button('在原生界面管理存档', 'jd-text-button jd-open-native', () => {
+    const refresh = button('', 'jd-text-button jd-archive-refresh', () => { detailCache.clear(); load(true); }, '刷新列表');
+    refresh.append(shelfIcon('refresh')); foot.append(refresh);
+    foot.append(button('原生存档管理', 'jd-text-button jd-open-native', () => {
         safeAction(async () => {
             await openNative(entity);
             const api = await loadCore();
@@ -527,8 +551,7 @@ function showArchives(entity, cached, successMessage = '') {
     }));
     if (entity.kind === 'char') {
         const remove = button('', 'jd-icon-button jd-delete-character', () => deleteCharacterFromShelf(entity, modal), `删除角色卡「${entity.name}」`);
-        const icon = element('i', 'fa-solid fa-trash-can'); icon.setAttribute('aria-hidden', 'true');
-        remove.append(icon); remove.disabled = opening; foot.append(remove);
+        remove.append(shelfIcon('trash')); remove.disabled = opening; foot.append(remove);
     }
     body.append(foot); draw(); void load();
 }
@@ -924,18 +947,23 @@ function createShelf(isHome = false) {
         if (isHome) document.getElementById('chat').scrollTop = 0;
         else root.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
-    const previous = button('上一页', 'jd-text-button', () => turnPage(-1));
-    const next = button('下一页', 'jd-text-button', () => turnPage(1));
+    const previous = button('', 'jd-text-button jd-veil-page-arrow', () => turnPage(-1), '上一页');
+    const next = button('', 'jd-text-button jd-veil-page-arrow', () => turnPage(1), '下一页');
+    previous.append(shelfIcon('prev')); next.append(shelfIcon('next'));
     const sizeLabel = element('label', 'jd-page-size-label');
     const size = element('select', 'jd-page-size'); size.setAttribute('aria-label', '每页卡片数量');
-    for (const value of PAGE_SIZES) { const option = element('option', '', `${value} 张 / 页`); option.value = String(value); size.append(option); }
+    for (const value of PAGE_SIZES) { const option = element('option', '', `${value} / 页`); option.value = String(value); size.append(option); }
     size.value = String(settings().pageSize);
     size.addEventListener('change', () => {
         settings().pageSize = pageSize(size.value); save();
         for (const view of shells) { view.page = 0; view.draw(); }
         shell.remember();
     });
-    sizeLabel.append(size); pager.append(previous, pageLabel, next, sizeLabel);
+    const pageIndex = element('span', 'jd-veil-page-index jd-veil-latin', 'INDEX');
+    const pageCenter = element('div', 'jd-veil-page-center');
+    pageCenter.append(previous, pageLabel, next);
+    sizeLabel.append(size, shelfIcon('down'));
+    pager.append(pageIndex, pageCenter, sizeLabel);
     // Independent shelf masthead, only on the homepage. The host theme owns its header.
     if (isHome) {
         const masthead = element('header', 'jd-veil-masthead');
@@ -979,7 +1007,11 @@ function createShelf(isHome = false) {
             for (const item of [...grid.children].slice(0, 6)) activateCover(item.querySelector('.jd-cover-art'));
             if (!chosen.length) grid.append(element('p', 'jd-empty', shell.filter === 'favorites' ? '这里还没有收藏的角色卡。' : shell.scope === 'all' ? '没有找到匹配的角色卡或群聊。' : '这个文件夹里还没有匹配的卡片。点「整理」可批量移入。'));
             for (const entity of window.items) if (counts.has(entity.key)) updateCounts(entity.key, counts.get(entity.key));
-            pageLabel.textContent = `${window.page + 1} / ${window.pages}`;
+            const currentPage = shelfNumber(String(window.page + 1).padStart(2, '0'));
+            currentPage.classList.add('jd-veil-page-current');
+            const totalPages = shelfNumber(String(window.pages).padStart(2, '0'));
+            totalPages.classList.add('jd-veil-page-total');
+            pageLabel.replaceChildren(currentPage, element('span', 'jd-veil-page-slash', '/'), totalPages);
             previous.disabled = window.page === 0; next.disabled = window.page + 1 >= window.pages;
             size.value = String(settings().pageSize); pager.hidden = !chosen.length;
             shell.organizer.sync();
