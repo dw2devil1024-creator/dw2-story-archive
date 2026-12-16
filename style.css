@@ -2866,3 +2866,107 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   line-height:1.3!important;margin:0!important;
 }
 /* ===== /DW2 Veil optical alignment ===== */
+
+/* ===== DW2 Veil v1.7.21: private Cover Atelier ===== */
+/* Scoped to crop editor; original outer glass, modal focus/close and crop rendering remain. */
+.jd-shelf-dialog.jd-atelier-dialog .jd-dialog-head{
+  align-items:flex-start!important;gap:8px!important;
+  padding:15px 15px 10px!important;background:transparent!important;border-bottom:0!important;
+}
+.jd-atelier-dialog .jd-atelier-masthead{flex:1 1 auto;min-width:0;}
+.jd-atelier-dialog .jd-atelier-kicker{
+  display:block;font:400 9px/1.5 Georgia,serif!important;
+  letter-spacing:.15em!important;color:#d7c09b!important;margin:0 0 7px!important;
+}
+.jd-atelier-dialog .jd-atelier-title-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;
+}
+.jd-atelier-dialog .jd-atelier-title-row h2{min-width:0;font-size:21px!important;font-weight:500!important;letter-spacing:.02em!important;overflow-wrap:anywhere;}
+.jd-atelier-dialog .jd-atelier-edition,.jd-atelier-dialog .jd-atelier-preview-caption,.jd-atelier-dialog .jd-atelier-signature{
+  font:italic 400 13px/1.3 "Cormorant Garamond",Georgia,serif!important;
+  color:var(--shelf-muted)!important;
+}
+.jd-atelier-dialog .jd-atelier-edition{white-space:nowrap;flex:none;}
+.jd-atelier-dialog .jd-veil-icon{
+  display:block!important;width:16px!important;height:16px!important;flex:0 0 auto;
+  pointer-events:none;fill:none;stroke:currentColor;
+}
+.jd-atelier-dialog .jd-atelier-close{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:32px!important;width:32px!important;height:34px!important;min-height:34px!important;
+  padding:0!important;border:0!important;border-radius:3px!important;background:none!important;
+  box-shadow:none!important;color:var(--shelf-ink)!important;opacity:.75;
+}
+.jd-atelier-dialog .jd-atelier-close:hover{opacity:1!important;background:none!important;}
+.jd-atelier-dialog .jd-dialog-body{padding-top:4px!important;}
+.jd-atelier-dialog .jd-atelier-preview{padding:1px 0 10px;border-bottom:1px solid var(--shelf-line);}
+.jd-atelier-dialog .jd-crop-preview{
+  width:min(100%,240px,29dvh)!important;height:auto!important;aspect-ratio:3/4!important;
+  margin:0 auto!important;border-radius:3px!important;
+}
+.jd-atelier-dialog .jd-atelier-preview-caption{text-align:center!important;margin:6px 0 0!important;font-size:12px!important;}
+.jd-atelier-dialog .jd-atelier-sliders{display:grid;gap:5px;padding:8px 0 2px;}
+.jd-atelier-dialog .jd-atelier-slider{display:grid;gap:1px;margin:0!important;padding:0!important;min-width:0;}
+.jd-atelier-dialog .jd-atelier-slider-head{display:flex;align-items:center;gap:7px;min-width:0;}
+.jd-atelier-dialog .jd-atelier-slider-head>.jd-veil-icon{color:var(--shelf-muted);width:14px!important;height:14px!important;}
+.jd-atelier-dialog .jd-atelier-slider-title{font-size:12px!important;color:var(--shelf-ink)!important;}
+.jd-atelier-dialog .jd-atelier-value{
+  margin-left:auto;font-family:Georgia,serif!important;font-size:17px!important;
+  line-height:1.2!important;font-weight:400!important;color:#ddc7a2!important;
+  letter-spacing:-.025em!important;white-space:nowrap;
+}
+.jd-atelier-dialog input.jd-atelier-range[type="range"]{
+  -webkit-appearance:none!important;appearance:none!important;display:block!important;
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:28px!important;
+  min-height:0!important;max-height:28px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  opacity:1!important;cursor:pointer;
+}
+.jd-atelier-dialog input.jd-atelier-range::-webkit-slider-runnable-track{
+  height:2px!important;min-height:2px!important;max-height:2px!important;padding:0!important;
+  border:0!important;border-radius:999px!important;box-shadow:none!important;
+  background:linear-gradient(to right,#cdb58e var(--jd-atelier-progress,0%),rgba(224,218,209,.22) var(--jd-atelier-progress,0%))!important;
+}
+.jd-atelier-dialog input.jd-atelier-range::-webkit-slider-thumb{
+  -webkit-appearance:none!important;appearance:none!important;box-sizing:border-box!important;
+  width:12px!important;height:12px!important;min-width:12px!important;min-height:12px!important;
+  margin:-5px 0 0!important;padding:0!important;border:1px solid #e7d5b7!important;
+  border-radius:50%!important;background:#d9c4a1!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important;
+}
+.jd-atelier-dialog input.jd-atelier-range::-moz-range-track{
+  height:2px;border:0;border-radius:999px;background:rgba(224,218,209,.22);
+}
+.jd-atelier-dialog input.jd-atelier-range::-moz-range-progress{height:2px;border-radius:999px;background:#cdb58e;}
+.jd-atelier-dialog input.jd-atelier-range::-moz-range-thumb{
+  box-sizing:border-box;width:12px;height:12px;border:1px solid #e7d5b7;border-radius:50%;background:#d9c4a1;
+}
+.jd-atelier-dialog .jd-atelier-hint{font-size:10px!important;line-height:1.6!important;color:var(--shelf-muted)!important;margin:1px 0 8px!important;}
+.jd-atelier-dialog .jd-atelier-actions{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:4px 12px!important;margin:0!important;padding:5px 0 0!important;
+  border-top:1px solid var(--shelf-line)!important;
+}
+.jd-atelier-dialog .jd-atelier-actions>button{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  min-height:32px!important;padding:3px 0!important;margin:0!important;
+  border:0!important;background:none!important;box-shadow:none!important;font-size:11px!important;
+}
+.jd-atelier-dialog .jd-atelier-actions .jd-set-shelf-cover{color:#dcc7a6!important;}
+.jd-atelier-dialog .jd-atelier-actions .jd-atelier-reset{margin-left:auto!important;}
+.jd-atelier-dialog .jd-atelier-actions .jd-set-shelf-cover::before,
+.jd-atelier-dialog .jd-atelier-actions .jd-reset-shelf-cover::before{content:none!important;display:none!important;}
+.jd-atelier-dialog .jd-atelier-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
+.jd-atelier-dialog .jd-atelier-footer>.jd-atelier-save{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  min-height:36px!important;padding:5px 11px!important;margin:0!important;
+  border:1px solid rgba(218,195,157,.33)!important;border-radius:3px!important;background:transparent!important;
+  color:#e0cba7!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap;
+}
+.jd-atelier-dialog .jd-atelier-footer>.jd-atelier-save:hover{background:rgba(218,195,157,.08)!important;}
+.jd-atelier-dialog :is(button,input):focus-visible{outline:1px solid #d7c09b!important;outline-offset:2px!important;}
+@media(max-width:350px){
+  .jd-atelier-dialog .jd-atelier-title-row h2{font-size:18px!important;}
+  .jd-atelier-dialog .jd-atelier-edition{font-size:11px!important;}
+  .jd-atelier-dialog .jd-atelier-actions{gap:3px 9px!important;}
+}
+/* ===== /DW2 Veil Cover Atelier ===== */

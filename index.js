@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.20';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.21';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -72,6 +72,12 @@ const SHELF_ICONS = {
     prev: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
     next: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
     down: '<path d="m6.5 9 5.5 5.5L17.5 9"/>',
+    horizontal: '<path d="M3.5 12h17m-13-4-4 4 4 4m9-8 4 4-4 4"/>',
+    vertical: '<path d="M12 3.5v17m-4-13 4-4 4 4m-8 9 4 4 4-4"/>',
+    scale: '<path d="M4.5 9V4.5H9m6 0h4.5V9m0 6v4.5H15m-6 0H4.5V15M9 15l6-6m-4 0h4v4"/>',
+    image: '<rect x="3.5" y="5" width="17" height="14" rx="1.8"/><path d="m4 16 5-5 4 4 2.5-2.5 5 4.5M15.5 8.5h.1"/>',
+    reset: '<path d="M5 9a7.5 7.5 0 1 1 .3 6M5 4v5h5"/>',
+    check: '<path d="m5.5 12 4 4 9-9"/>',
 };
 function shelfIcon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -666,42 +672,67 @@ function editAlias(entity, row, refresh) {
 }
 
 function editCrop(entity) {
-    const { modal, body } = dialog('调整书架封面');
+    const { modal, body } = dialog('封面编辑室');
+    modal.classList.add('jd-atelier-dialog');
+    const head = modal.querySelector('.jd-dialog-head');
+    const heading = head.querySelector('h2');
+    const close = head.querySelector('button');
+    const masthead = element('div', 'jd-atelier-masthead');
+    const kicker = element('span', 'jd-atelier-kicker jd-veil-latin', 'S.A. · COVER ATELIER');
+    const titleRow = element('div', 'jd-atelier-title-row');
+    titleRow.append(heading, element('span', 'jd-atelier-edition jd-veil-latin', 'Personal Edition'));
+    masthead.append(kicker, titleRow); head.prepend(masthead);
+    close.replaceChildren(shelfIcon('close')); close.classList.add('jd-atelier-close');
     const image = cover(entity, 'jd-cover jd-crop-preview');
     // Cropping previews must load immediately, regardless of card visibility.
     activateCover(image.querySelector('.jd-cover-art'));
-    body.append(image, element('p', 'jd-dialog-intro', '这里只调整 DW2 书架封面，不会修改酒馆角色卡原图。'));
+    const preview = element('div', 'jd-atelier-preview');
+    preview.append(image, element('p', 'jd-atelier-preview-caption jd-veil-latin', '03 : 04 · Cover Preview'));
+    body.append(preview);
     const values = cropValues(entity);
     const source = imageSource(entity);
     const refreshPreview = () => {
         const art = image.querySelector('.jd-cover-art');
         if (art && source) applyCoverFrame(art, source, values);
     };
-    for (const [key, title] of [['x', '左右位置'], ['y', '上下位置']]) {
-        const label = element('label', 'jd-crop-label'); label.append(element('span', '', title));
-        const range = element('input'); range.type = 'range'; range.min = '0'; range.max = '100'; range.value = String(values[key]);
-        const updatePreview = () => { values[key] = Number(range.value); refreshPreview(); };
-        range.addEventListener('input', updatePreview);
-        range.addEventListener('change', updatePreview);
-        label.append(range); body.append(label);
+    const sliders = element('div', 'jd-atelier-sliders');
+    const controls = new Map();
+    for (const [key, title, icon, min, max] of [
+        ['x', '水平位置', 'horizontal', 0, 100],
+        ['y', '垂直位置', 'vertical', 0, 100],
+        ['zoom', '封面缩放', 'scale', 100, 200],
+    ]) {
+        const label = element('label', 'jd-atelier-slider');
+        const row = element('span', 'jd-atelier-slider-head');
+        const caption = element('span', 'jd-atelier-slider-title', title);
+        const number = shelfNumber(values[key] + '%');
+        number.classList.add('jd-atelier-value');
+        row.append(shelfIcon(icon), caption, number);
+        const range = element('input', 'jd-atelier-range'); range.type = 'range';
+        range.min = String(min); range.max = String(max); range.step = '1';
+        range.setAttribute('aria-label', title);
+        const sync = () => {
+            range.value = String(values[key]);
+            number.textContent = values[key] + '%';
+            range.style.setProperty('--jd-atelier-progress', ((values[key] - min) / (max - min) * 100) + '%');
+        };
+        const update = () => {
+            values[key] = key === 'zoom' ? zoomValue(range.value) : bounded(range.value, DEFAULT_CROP[key]);
+            sync(); refreshPreview();
+        };
+        range.addEventListener('input', update); range.addEventListener('change', update);
+        controls.set(key, sync); sync();
+        label.append(row, range); sliders.append(label);
     }
-    const zoomLabel = element('label', 'jd-crop-label');
-    const zoomTitle = element('span', '', `缩放 ${values.zoom}%`);
-    const zoom = element('input'); zoom.type = 'range'; zoom.min = '100'; zoom.max = '200'; zoom.step = '1'; zoom.value = String(values.zoom);
-    const updateZoom = () => {
-        values.zoom = zoomValue(zoom.value);
-        zoomTitle.textContent = `缩放 ${values.zoom}%`;
-        refreshPreview();
-    };
-    zoom.addEventListener('input', updateZoom);
-    zoom.addEventListener('change', updateZoom);
-    zoomLabel.append(zoomTitle, zoom); body.append(zoomLabel);
-    body.append(element('p', 'jd-crop-hint', '想同时左右、上下移动时，先稍微放大一点。'));
+    body.append(sliders);
+    const hint = element('p', 'jd-atelier-hint', '仅调整书架展示，不影响角色原图。');
+    hint.title = '如需同时水平、垂直移动，可先稍微放大封面。';
+    body.append(hint);
 
-    const coverActions = element('div', 'jd-cover-actions');
+    const coverActions = element('div', 'jd-cover-actions jd-atelier-actions');
     if (entity.kind === 'char') {
         const replaceInput = element('input'); replaceInput.type = 'file'; replaceInput.accept = 'image/*'; replaceInput.hidden = true;
-        const replace = button('设置书架封面', 'jd-text-button jd-set-shelf-cover', () => replaceInput.click(), '只替换 DW2 书架封面，不修改酒馆角色卡原图');
+        const replace = button('更换封面', 'jd-text-button jd-set-shelf-cover', () => replaceInput.click(), '只替换 DW2 书架封面，不修改酒馆角色卡原图');
         replaceInput.addEventListener('change', () => {
             const file = replaceInput.files?.[0]; replaceInput.value = '';
             if (!file) return;
@@ -711,19 +742,30 @@ function editCrop(entity) {
                 globalThis.toastr?.success('已设置独立书架封面。', 'DW2 · Story Archive');
             });
         });
+        replace.prepend(shelfIcon('image'));
         coverActions.append(replace, replaceInput);
         if (customCoverPath(entity)) {
-            coverActions.append(button('恢复角色原图', 'jd-text-button jd-reset-shelf-cover', () => {
+            const restore = button('恢复角色原图', 'jd-text-button jd-reset-shelf-cover', () => {
                 safeAction(async () => {
                     await resetShelfCover(entity);
                     modal.close();
                     globalThis.toastr?.success('书架已恢复角色原图。', 'DW2 · Story Archive');
                 });
-            }, '移除 DW2 独立封面，重新显示酒馆角色卡原图'));
+            }, '移除 DW2 独立封面，重新显示酒馆角色卡原图');
+            restore.prepend(shelfIcon('image')); coverActions.append(restore);
         }
     }
-    if (coverActions.childElementCount) body.append(coverActions);
-    body.append(button('保存封面位置', 'jd-primary-button', () => { settings().crops[entity.key] = values; save(); for (const shell of shells) shell.draw(); modal.close(); }));
+    const reset = button('复位', 'jd-text-button jd-atelier-reset', () => {
+        Object.assign(values, DEFAULT_CROP);
+        for (const sync of controls.values()) sync();
+        refreshPreview();
+    }, '恢复默认裁切参数，不更换封面；保存后生效');
+    reset.prepend(shelfIcon('reset')); coverActions.append(reset); body.append(coverActions);
+    const footer = element('div', 'jd-atelier-footer');
+    const saveCover = button('保存封面', 'jd-primary-button jd-atelier-save', () => { settings().crops[entity.key] = values; save(); for (const shell of shells) shell.draw(); modal.close(); });
+    saveCover.prepend(shelfIcon('check'));
+    footer.append(element('span', 'jd-atelier-signature jd-veil-latin', 'Made for your stories.'), saveCover);
+    body.append(footer);
 }
 
 function coverFileFormat(file) {
