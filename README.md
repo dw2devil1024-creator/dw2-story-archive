@@ -25,6 +25,10 @@ A SillyTavern / TauriTavern character shelf and story archive.
 
 ## 当前版本
 
+**v1.7.17 · 统计数字字体优先级修复**
+
+- 统计数字单独排除 v1.6.2 强制 SC 规则，并在统计节点明确指定 Georgia，防止主题的高优先级规则覆盖；其他文字、刊头、布局和数据不动。
+
 **v1.7.16 · Veil 刊头与数字修正**
 
 - 移除书架对 Moments / Things 刊头的覆盖；原主题刊头及其配置完全由原模块管理。

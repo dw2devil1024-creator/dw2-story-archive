@@ -2306,7 +2306,7 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 .jd-bookshelf,
 .jd-shelf-dialog,
 #jd-bookshelf-settings,
-.jd-bookshelf *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
+.jd-bookshelf *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(.jd-veil-number),
 .jd-shelf-dialog *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands),
 #jd-bookshelf-settings *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands){
   font-family:'Noto Serif SC','Songti SC','STSong','Source Han Serif SC','Noto Serif CJK SC',serif!important;
@@ -2596,9 +2596,9 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   gap:2px 8px!important;align-items:center;opacity:1!important;
 }
 .jd-bookshelf .jd-card-tally{min-width:0;padding-inline-start:0;line-height:1.4;overflow-wrap:anywhere;}
-/* More specific than v1.6.2's SC lock; no change to Chinese or other numerals. */
+/* v1.7.17: the tally alone is excluded from the SC lock; other text stays SC. */
 .jd-bookshelf .jd-card-tally .jd-veil-number{
-  font-family:Georgia,'Times New Roman',serif!important;
+  font-family:Georgia,serif!important;
   font-size:23px!important;font-weight:400!important;font-style:normal!important;
   font-variant-numeric:normal!important;letter-spacing:-.05em!important;line-height:1;
   color:var(--shelf-ink);vertical-align:baseline;

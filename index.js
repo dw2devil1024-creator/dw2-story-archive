@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.16';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.17';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -77,6 +77,12 @@ function shelfIcon(name) {
     svg.setAttribute('stroke-width', '1.5'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
     svg.innerHTML = SHELF_ICONS[name];
     return svg;
+}
+// The tally is the sole exception to the shelf's SC typography lock.
+function shelfNumber(value) {
+    const span = element('span', 'jd-veil-number', String(value));
+    span.style.setProperty('font-family', 'Georgia, serif', 'important');
+    return span;
 }
 function button(text, className, click, title) {
     const el = element('button', className, text); el.type = 'button';
@@ -968,8 +974,8 @@ function createShelf(isHome = false) {
         };
         const characterCount = chosen.filter(e => e.kind === 'char' && !e.assistant).length;
         const groupCount = chosen.filter(e => e.kind === 'group').length;
-        tally.replaceChildren(element('span', 'jd-veil-number', String(characterCount)), document.createTextNode(' 张角色卡'));
-        if (groupCount) tally.append(document.createTextNode(' · '), element('span', 'jd-veil-number', String(groupCount)), document.createTextNode(' 个群聊'));
+        tally.replaceChildren(shelfNumber(characterCount), document.createTextNode(' 张角色卡'));
+        if (groupCount) tally.append(document.createTextNode(' · '), shelfNumber(groupCount), document.createTextNode(' 个群聊'));
         if (shell.query) tally.append(document.createTextNode(' · 搜索结果'));
         favoriteTab.setAttribute('aria-pressed', String(shell.filter === 'favorites'));
         sort.title = `当前排序：${SORT_OPTIONS.find(([value]) => value === activeSort)[1]}`;
