@@ -1181,7 +1181,7 @@ function installControls() {
         header.setAttribute('aria-expanded', 'false'); header.setAttribute('aria-controls', 'jd-bookshelf-settings-content');
         const titleGroup = element('div', 'jd-settings-title-group');
         titleGroup.append(
-            element('b', '', 'DW2 · Story Archive'),
+            element('b', '', '✧ DW2 · Story Archive'),
             element('span', 'jd-settings-byline', 'S.A. · DW2'),
         );
         header.append(titleGroup, icon);
