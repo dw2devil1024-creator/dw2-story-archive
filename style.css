@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
 
 /* Static, scoped UI. Main color tokens may follow the active Tavern theme,
    while DW2 typography is fixed to Noto Serif SC for cross-theme consistency.
@@ -2598,9 +2598,9 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 .jd-bookshelf .jd-card-tally{min-width:0;padding-inline-start:0;line-height:1.4;overflow-wrap:anywhere;}
 /* More specific than v1.6.2's SC lock; no change to Chinese or other numerals. */
 .jd-bookshelf .jd-card-tally .jd-veil-number{
-  font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif!important;
-  font-size:23px!important;font-weight:500!important;font-style:normal!important;
-  font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;line-height:1.1;
+  font-family:Georgia,'Times New Roman',serif!important;
+  font-size:23px!important;font-weight:400!important;font-style:normal!important;
+  font-variant-numeric:normal!important;letter-spacing:-.05em!important;line-height:1;
   color:var(--shelf-ink);vertical-align:baseline;
 }
 .jd-bookshelf .jd-veil-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;}
@@ -2641,19 +2641,12 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-bookshelf .jd-veil-actions{gap:3px;}
   .jd-bookshelf .jd-veil-actions .jd-card-transfer{gap:2px;}
   .jd-bookshelf .jd-veil-actions :is(.jd-add-character,.jd-organize,.jd-veil-refresh){width:26px!important;min-width:26px!important;flex-basis:26px!important;}
-  .jd-bookshelf .jd-card-tally .jd-veil-number{font-size:21px!important;}
+  .jd-bookshelf .jd-card-tally .jd-veil-number{font-size:22px!important;}
   .jd-bookshelf .jd-veil-search .jd-search{padding-left:34px!important;}
   .jd-bookshelf .jd-card-tools .jd-icon-button .jd-veil-icon{width:12px!important;height:12px!important;}
 }
-/* Optional existing Moments header bridge, home-only. Override inherited
-   title variables, not the saved Things profile or right-hand/subtitle fonts.
-   Other header designs and all character chats are deliberately untouched. */
-html[data-dw2-lj-header="moments-feed"] body.jd-bookshelf-home-active{
-  --dw2-lj-header-title:"The Private Library";
-  --dw2-lj-header-font:"Cormorant Garamond",Georgia,serif;
-  --dw2-lj-header-weight:500;
-  --dw2-lj-header-size:16px;
-  --dw2-lj-header-style:italic;
-  --dw2-lj-header-spacing:0em;
+/* The native theme/Things owns its header; do not override it from the shelf. */
+@media(max-width:350px){
+  .jd-bookshelf .jd-card-tally .jd-veil-number{font-size:20px!important;}
 }
 /* ===== /DW2 Veil ===== */
