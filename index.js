@@ -1,7 +1,7 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
-import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.21';
-import { openVersionDialog } from './version-ui.js';
+import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.22';
+import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
 const appRoot = new URL('../../../../', import.meta.url);
@@ -78,6 +78,10 @@ const SHELF_ICONS = {
     image: '<rect x="3.5" y="5" width="17" height="14" rx="1.8"/><path d="m4 16 5-5 4 4 2.5-2.5 5 4.5M15.5 8.5h.1"/>',
     reset: '<path d="M5 9a7.5 7.5 0 1 1 .3 6M5 4v5h5"/>',
     check: '<path d="m5.5 12 4 4 9-9"/>',
+    folder: '<path d="M3.5 7.5V5.8h6l2 2h9v11h-17Z"/><path d="M3.5 10h17"/>',
+    book: '<path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5Zm0 12.5h14M9 8h6m-6 3h4"/>',
+    warning: '<path d="M12 3.8 21 19H3Z M12 9v4.8m0 2.7h.01"/>',
+    history: '<path d="M5 8a8 8 0 1 1-.1 8M5 3v5h5M12 8v4l3 2"/>',
 };
 function shelfIcon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -153,7 +157,7 @@ function showVersionManager() {
         helperId: globalThis[Symbol.for('jingdu.bookshelf.helper.runtime')]?.scriptId,
         beforeChange: prepareVersionChange,
     });
-    openVersionDialog({ manager: versionManager, element, button, dialog, currentVersion: BOOKSHELF_VERSION,
+    openVersionDialog({ manager: versionManager, element, button, dialog, decorateDialog: decorateVeilDialog, icon: shelfIcon, currentVersion: BOOKSHELF_VERSION,
         notify: report, refresh: async () => { await prepareVersionChange(); await saveConfirmedSettings(); location.reload(); } });
 }
 
@@ -393,6 +397,22 @@ function dialog(title, wide = false) {
     return { modal, body, notice };
 }
 
+// Shared masthead for the remaining DW2-owned dialogs only. Existing callbacks,
+ // accessible heading IDs and native modal/focus lifecycle stay intact.
+function decorateVeilDialog(modal, kickerText, editionText, kind = '') {
+    modal.classList.add('jd-veil-dialog');
+    if (kind) modal.classList.add(kind);
+    const head = modal.querySelector('.jd-dialog-head');
+    const heading = head?.querySelector('h2');
+    const close = head?.querySelector('button');
+    if (!heading || !close || head.querySelector('.jd-veil-dialog-masthead')) return;
+    const masthead = element('div', 'jd-veil-dialog-masthead');
+    const kicker = element('span', 'jd-veil-dialog-kicker jd-veil-latin', kickerText);
+    const titleRow = element('div', 'jd-veil-dialog-title-row');
+    titleRow.append(heading, element('span', 'jd-veil-dialog-edition jd-veil-latin', editionText));
+    masthead.append(kicker, titleRow); head.prepend(masthead);
+    close.replaceChildren(shelfIcon('close')); close.classList.add('jd-veil-dialog-close');
+}
 function setBusy(value) {
     opening = value;
     document.querySelectorAll('.jd-open-card,.jd-open-chat,.jd-open-native,.jd-new-chat,.jd-delete-chat,.jd-edit-alias,.jd-add-character,.jd-delete-character,.jd-set-shelf-cover,.jd-reset-shelf-cover,#jd-bookshelf-settings button').forEach(el => { el.disabled = value; });
@@ -566,6 +586,7 @@ function confirmDelete(entity, row, archive, current) {
     if (opening || !current()) return;
     const { modal, body, notice } = dialog('删除这份存档？');
     modal.classList.add('jd-delete-dialog');
+    decorateVeilDialog(modal, 'S.A. · ARCHIVE NOTICE', 'Please confirm.', 'jd-veil-danger');
     const name = displayChatName(entity, row, settings().aliases);
     const label = element('strong', 'jd-delete-name', name);
     const info = element('p', 'jd-dialog-intro', [entity.name, row.date ? dateLabel(row.date, false) : '', row.messages == null ? '' : `${row.messages} 条消息`].filter(Boolean).join(' · '));
@@ -657,18 +678,25 @@ async function deleteCharacterFromShelf(entity, archive) {
 }
 
 function editAlias(entity, row, refresh) {
-    const { modal, body } = dialog('存档显示名');
+    const { modal, body } = dialog('故事题名');
+    decorateVeilDialog(modal, 'S.A. · STORY NOTES', 'Name your story.', 'jd-veil-rename');
     const input = element('input', 'jd-input'); input.type = 'text'; input.maxLength = 90;
     input.value = settings().aliases[aliasKey(entity.key, row.name)] || '';
     input.placeholder = displayChatName(entity, row, {}); input.setAttribute('aria-label', '存档显示名');
-    const help = element('p', 'jd-dialog-intro', '给这一段故事取个容易认的名字。留空可恢复原名。');
+    const help = element('p', 'jd-dialog-intro', '仅修改书架显示名，不影响原始存档。留空可恢复原名。');
     const commit = () => {
         const s = settings(); const key = aliasKey(entity.key, row.name);
         if (input.value.trim()) s.aliases[key] = input.value.trim(); else delete s.aliases[key];
         save(); refresh(); modal.close();
     };
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); commit(); } });
-    body.append(help, input, button('保存显示名', 'jd-primary-button', commit)); input.focus();
+    const field = element('label', 'jd-veil-field');
+    field.append(element('span', '', '存档显示名称'), input);
+    const actions = element('div', 'jd-veil-form-actions');
+    const cancel = button('取消', 'jd-secondary-button', () => modal.close());
+    const submit = button('保存题名', 'jd-primary-button', commit);
+    submit.prepend(shelfIcon('check')); actions.append(cancel, submit);
+    body.append(field, help, actions); input.focus();
 }
 
 function editCrop(entity) {
@@ -906,6 +934,8 @@ function createShelf(isHome = false) {
     const sortControl = element('div', 'jd-sort-control');
     const sortMenu = element('div', 'jd-sort-menu'); sortMenu.id = `jd-bookshelf-sort-${++dialogId}`;
     sortMenu.setAttribute('role', 'menu'); sortMenu.setAttribute('aria-label', '角色排序'); sortMenu.hidden = true;
+    const sortHeading = element('div', 'jd-veil-menu-kicker jd-veil-latin', 'STORY ORDER');
+    sortHeading.setAttribute('aria-hidden', 'true'); sortMenu.append(sortHeading);
     const sortItems = new Map();
     const closeSort = (restoreFocus = false) => {
         sortMenu.hidden = true; sort.setAttribute('aria-expanded', 'false');
@@ -934,7 +964,7 @@ function createShelf(isHome = false) {
             for (const view of shells) { view.page = 0; view.draw(); }
             shell.remember();
         });
-        const mark = element('span', 'jd-sort-mark', '✓'); mark.setAttribute('aria-hidden', 'true');
+        const mark = element('span', 'jd-sort-mark'); mark.setAttribute('aria-hidden', 'true'); mark.append(shelfIcon('check'));
         option.append(element('span', '', label), mark); option.dataset.sort = value;
         option.setAttribute('role', 'menuitemradio'); option.tabIndex = -1;
         sortItems.set(value, option); sortMenu.append(option);
@@ -976,7 +1006,7 @@ function createShelf(isHome = false) {
         shell.viewTouched = true;
         if (rememberShelfView(settings(), { scope: shell.scope, filter: shell.filter, page: shell.query ? 0 : shell.page })) save();
     };
-    shell.organizer = attachOrganizer({ shell, settings, save, element, button, dialog,
+    shell.organizer = attachOrganizer({ shell, settings, save, element, button, dialog, decorateDialog: decorateVeilDialog, icon: shelfIcon, number: shelfNumber,
         redraw: () => { for (const view of shells) view.draw(); } });
     tabs.append(shell.organizer.control);
     const favoriteTab = button('收藏', 'jd-tab', () => { shell.filter = shell.filter === 'favorites' ? 'all' : 'favorites'; shell.page = 0; shell.draw(); shell.remember(); });
@@ -1162,8 +1192,9 @@ function openNativeCharacterExporter() {
         .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN') || a.id.localeCompare(b.id));
     if (!cards.length) { report('当前没有可以导出的角色卡。'); return; }
 
-    const { modal, body, notice } = dialog('导出角色卡');
+    const { modal, body, notice } = dialog('馆藏导出');
     modal.classList.add('jd-character-export-dialog');
+    decorateVeilDialog(modal, 'S.A. · EXPORT COLLECTION', 'Take a story with you.');
     body.append(element('p', 'jd-dialog-intro', '选择角色卡后导出 PNG 或 JSON。导出使用 TT 原生角色数据，不包含聊天记录或书架独立封面。'));
     const search = element('input', 'jd-input jd-character-export-search');
     search.type = 'search'; search.placeholder = '搜索角色名或文件名…';
@@ -1219,6 +1250,7 @@ function openNativeCharacterExporter() {
     const png = button('导出 PNG', 'jd-primary-button jd-character-export-action', () => { void exportCard('png'); });
     const json = button('导出 JSON', 'jd-secondary-button jd-character-export-action', () => { void exportCard('json'); });
     png.disabled = json.disabled = true;
+    png.prepend(shelfIcon('export')); json.prepend(shelfIcon('export'));
     actions.append(png, json);
     const draw = () => {
         list.replaceChildren();
@@ -1235,12 +1267,16 @@ function openNativeCharacterExporter() {
                 draw();
             }, '选择角色卡 ' + card.name + '（' + card.id + '）');
             chosen.setAttribute('aria-pressed', String(card.key === selected?.key));
-            chosen.append(element('span', 'jd-character-export-name', card.name), element('small', 'jd-character-export-file', card.id));
+            const copy = element('span', 'jd-veil-export-copy');
+            copy.append(element('span', 'jd-character-export-name', card.name), element('small', 'jd-character-export-file', card.id));
+            chosen.append(shelfIcon('book'), copy, shelfIcon(card.key === selected?.key ? 'check' : 'next'));
             list.append(chosen);
         }
     };
     search.addEventListener('input', draw);
-    body.append(search, list, selectedLabel, actions);
+    const searchWrap = element('div', 'jd-veil-export-search');
+    searchWrap.append(shelfIcon('search'), search);
+    body.append(searchWrap, list, selectedLabel, actions);
     draw(); search.focus({ preventScroll: true });
 }
 
@@ -1258,7 +1294,8 @@ function openShelf() {
     if (opening) { report('正在打开存档，请稍候。'); return; }
     if (!hasSelection() && settings().enabled && document.querySelector('#chat .welcomePanel')) { restoreHome(); return; }
     if (rootHome?.root.isConnected) { document.getElementById('chat').scrollTop = 0; rootHome.root.querySelector('.jd-search').focus(); return; }
-    const { modal, body } = dialog('DW2 · Story Archive', true);
+    const { modal, body } = dialog('The Private Library', true);
+    decorateVeilDialog(modal, 'S.A. · STORY ARCHIVE', 'Private Collection', 'jd-veil-shelf-window');
     const shelf = createShelf(); body.append(shelf.root);
     modal.addEventListener('close', shelf.dispose, { once: true });
 }

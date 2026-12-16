@@ -95,7 +95,13 @@ export function removeFolder(settings, id) {
     for (const [key, value] of Object.entries(data.assignments)) if (value === id) delete data.assignments[key];
 }
 
-export function attachOrganizer({ shell, settings, save, redraw, element, button, dialog }) {
+export function attachOrganizer({ shell, settings, save, redraw, element, button, dialog, decorateDialog, icon, number }) {
+    const addIcon = (node, name) => { if (icon) node.prepend(icon(name)); return node; };
+    const finishForm = (modal, commit) => {
+        const actions = element('div', 'jd-veil-form-actions');
+        actions.append(button('取消', 'jd-secondary-button', () => modal.close()), addIcon(button('保存馆藏', 'jd-primary-button', commit), 'check'));
+        return actions;
+    };
     const control = element('div', 'jd-folder-control');
     const menu = element('div', 'jd-folder-menu'); menu.hidden = true;
     menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', '角色文件夹');
@@ -200,7 +206,8 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
     }
     function editFolder(folder = null, after = null) {
         close();
-        const { modal, body, notice } = dialog(folder ? '重命名文件夹' : '新建文件夹');
+        const { modal, body, notice } = dialog(folder ? '重命名馆藏' : '新建馆藏');
+        decorateDialog?.(modal, 'S.A. · COLLECTIONS', folder ? 'Rename collection.' : 'A new collection.', 'jd-veil-folder-form');
         const input = element('input', 'jd-input'); input.type = 'text'; input.maxLength = 80; input.value = folder?.name || '';
         input.placeholder = '文件夹名称'; input.setAttribute('aria-label', '文件夹名称');
         const commit = () => {
@@ -210,21 +217,26 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
             } catch (error) { notice.textContent = error.message; input.focus(); }
         };
         input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); commit(); } });
-        body.append(input, button('保存文件夹', 'jd-primary-button', commit)); input.focus();
+        const field = element('label', 'jd-veil-field');
+        field.append(element('span', '', '文件夹名称'), input);
+        body.append(field, finishForm(modal, commit)); input.focus();
     }
     function deleteFolder(folder) {
         close();
-        const { modal, body } = dialog('删除文件夹');
+        const { modal, body } = dialog('删除馆藏？');
+        decorateDialog?.(modal, 'S.A. · COLLECTION NOTICE', 'Please confirm.', 'jd-veil-danger');
         body.append(element('p', 'jd-dialog-intro', `删除「${folder.name}」后，里面的卡片会回到未分类。角色卡和聊天存档都会保留。`));
         const actions = element('div', 'jd-delete-actions');
         const cancel = button('取消', 'jd-secondary-button', () => modal.close());
-        actions.append(cancel, button('删除文件夹', 'jd-primary-button', () => {
+        actions.append(cancel, button('删除文件夹', 'jd-primary-button jd-delete-confirm', () => {
             removeFolder(settings(), folder.id); save(); modal.close(); redraw();
         }));
         body.append(actions); cancel.focus();
     }
     function renderMenu() {
         menu.replaceChildren();
+        const kicker = element('div', 'jd-veil-menu-kicker jd-veil-latin', 'COLLECTIONS');
+        kicker.setAttribute('aria-hidden', 'true'); menu.append(kicker);
         const folders = foldersFor(settings());
         for (const folder of [{ id: 'all', name: '全部' }, { id: 'unfiled', name: '未分类' }, ...folders]) {
             const option = button(folder.name, 'jd-folder-option', () => {
@@ -232,20 +244,21 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
             });
             option.dataset.folder = folder.id; option.setAttribute('aria-pressed', String(folder.id === shell.scope));
             if (folder.id !== 'all') addDrop(option, folder.id === 'unfiled' ? '' : folder.id);
+            addIcon(option, folder.id === 'all' ? 'book' : 'folder');
             menu.append(option);
         }
 
         // Keep folder management near the folder list instead of burying it
         // below potentially dozens of tag filters.
         const actions = element('div', 'jd-folder-actions');
-        actions.append(button('＋ 新建文件夹', 'jd-folder-option', () => editFolder()));
+        actions.append(addIcon(button('新建文件夹', 'jd-folder-option', () => editFolder()), 'plus'));
         const current = folders.find(f => f.id === shell.scope);
         if (current) {
             const label = element('div', 'jd-folder-section-label jd-current-folder-label', `管理「${current.name}」`);
             actions.append(
                 label,
-                button('重命名文件夹', 'jd-folder-option jd-folder-rename', () => editFolder(current)),
-                button('删除文件夹', 'jd-folder-option jd-folder-delete', () => deleteFolder(current)),
+                addIcon(button('重命名文件夹', 'jd-folder-option jd-folder-rename', () => editFolder(current)), 'edit'),
+                addIcon(button('删除文件夹', 'jd-folder-option jd-folder-delete', () => deleteFolder(current)), 'trash'),
             );
         }
         menu.append(actions);
@@ -285,15 +298,22 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
     function moveDialog() {
         const keys = [...shell.selected];
         if (!keys.length) return;
-        const { modal, body } = dialog(`移动 ${keys.length} 张卡`);
+        const { modal, body } = dialog('归入馆藏');
+        decorateDialog?.(modal, 'S.A. · COLLECTIONS', 'Private Collections', 'jd-veil-move');
+        const intro = element('p', 'jd-veil-move-count');
+        intro.append(number ? number(String(keys.length).padStart(2, '0')) : element('span', '', String(keys.length)), element('span', '', ' 张待移动的角色卡'));
         const list = element('div', 'jd-move-list');
         for (const folder of [{ id: '', name: '未分类' }, ...foldersFor(settings())]) {
-            list.append(button(folder.name, 'jd-folder-option', () => { modal.close(); commitMove(keys, folder.id); }));
+            const target = button('', 'jd-folder-option', () => { modal.close(); commitMove(keys, folder.id); }, '移至' + folder.name);
+            if (icon) target.append(icon('folder'));
+            target.append(element('span', 'jd-veil-folder-name', folder.name));
+            if (icon) target.append(icon('next'));
+            list.append(target);
         }
-        list.append(button('＋ 新建文件夹', 'jd-folder-option', () => {
+        list.append(addIcon(button('新建馆藏', 'jd-folder-option jd-veil-new-folder', () => {
             modal.close(); editFolder(null, id => commitMove(keys, id));
-        }));
-        body.append(list);
+        }), 'plus'));
+        body.append(intro, list);
     }
     const organize = button('整理', 'jd-text-button jd-organize', () => {
         shell.organizing = !shell.organizing; if (!shell.organizing) shell.selected.clear(); sync();

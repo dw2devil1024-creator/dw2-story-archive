@@ -1,11 +1,16 @@
 /* Keep release controls in the extension settings, away from the bookshelf toolbar. */
-export function openVersionDialog({ manager, element, button, dialog, currentVersion, notify, refresh }) {
+export function openVersionDialog({ manager, element, button, dialog, decorateDialog, icon, currentVersion, notify, refresh }) {
+    const setAction = (node, name, label) => {
+        node.textContent = label;
+        if (icon) node.prepend(icon(name));
+    };
     const { modal, body, notice } = dialog('版本管理');
     modal.classList.add('jd-version-dialog');
+    decorateDialog?.(modal, 'S.A. · EDITIONS', 'Library Editions');
     const hero = element('section', 'jd-version-hero');
     const heroCopy = element('div', 'jd-version-hero-copy');
-    heroCopy.append(element('span', 'jd-version-kicker', 'DW2 · STORY ARCHIVE'), element('span', 'jd-version-caption', 'CURRENT BUILD'));
-    hero.append(heroCopy, element('strong', 'jd-version-number', `V${currentVersion}`));
+    heroCopy.append(element('span', 'jd-version-kicker jd-veil-latin', 'DW2 · STORY ARCHIVE'), element('span', 'jd-version-caption jd-veil-latin', 'CURRENT BUILD'));
+    hero.append(heroCopy, element('strong', 'jd-version-number jd-veil-number', `V${currentVersion}`));
     body.append(hero);
     let checked = null;
     const actions = element('div', 'jd-version-actions');
@@ -23,7 +28,7 @@ export function openVersionDialog({ manager, element, button, dialog, currentVer
         label.append(input, store); body.append(label); inputs.push(input, store);
     }
     const check = button('检查更新', 'jd-version-action jd-version-check', async () => {
-        check.textContent = '正在检查…';
+        setAction(check, 'refresh', '正在检查…');
         try {
             await run(async () => {
                 checked = await manager.check();
@@ -45,7 +50,7 @@ export function openVersionDialog({ manager, element, button, dialog, currentVer
                 }
             });
         } finally {
-            check.textContent = '检查更新';
+            setAction(check, 'refresh', '检查更新');
         }
     });
     const update = button('更新到最新版', 'jd-version-action jd-version-update', () => confirm(checked?.latest));
@@ -53,6 +58,7 @@ export function openVersionDialog({ manager, element, button, dialog, currentVer
     const reload = button('刷新酒馆', 'jd-version-action jd-version-reload', async () => {
         try { await refresh(); } catch (error) { notice.textContent = error.message; }
     });
+    setAction(check, 'refresh', '检查更新'); setAction(reload, 'refresh', '刷新酒馆');
     actions.append(check, update, rollback, reload); body.append(actions, details);
     body.append(element('small', 'jd-version-help', '只在你点击时检查或切换版本。回退后停留在旧版；角色卡和聊天存档保持原样。'));
     function sync() {
@@ -61,12 +67,12 @@ export function openVersionDialog({ manager, element, button, dialog, currentVer
         check.disabled = manager.busy || manager.reloadNeeded;
         update.disabled = manager.busy || manager.reloadNeeded || !checked?.latest;
         rollback.disabled = manager.busy || manager.reloadNeeded || !checked?.previous;
-        update.textContent = checked?.latest?.kind === 'latest'
+        setAction(update, 'export', checked?.latest?.kind === 'latest'
             ? '更新到最新版'
             : checked?.latest
                 ? `更新到 V${checked.latest.version}`
-                : '更新到最新版';
-        rollback.textContent = checked?.previous ? `退回 V${checked.previous.version}` : '退回上一版本';
+                : '更新到最新版');
+        setAction(rollback, 'history', checked?.previous ? `退回 V${checked.previous.version}` : '退回上一版本');
     }
     async function run(action) {
         notice.textContent = '正在处理，请稍候…';
@@ -79,6 +85,7 @@ export function openVersionDialog({ manager, element, button, dialog, currentVer
         if (!target || manager.busy || manager.reloadNeeded) return;
         const prompt = dialog(target.kind === 'latest' ? '更新到最新版？' : `切换到 V${target.version}？`);
         prompt.modal.classList.add('jd-version-confirm');
+        decorateDialog?.(prompt.modal, 'S.A. · EDITION CHANGE', 'Please confirm.');
         prompt.body.append(element('p', 'jd-dialog-intro', target.notes || '将切换书架程序版本，保留当前书架设置。'));
         prompt.body.append(element('p', 'jd-dialog-intro', '会先保存设置备份。兼容的分类、收藏、置顶与封面位置继续保留；旧版本可能不显示新增功能。'));
         if (target.version === '1.4.0') prompt.body.append(element('p', 'jd-dialog-intro', 'V1.4.0 尚无位置记忆和版本按钮。回退后，如需再升级，助手版需重新导入新版 JSON；独立扩展可从酒馆扩展管理切回 main。'));

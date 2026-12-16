@@ -2970,3 +2970,112 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-atelier-dialog .jd-atelier-actions{gap:3px 9px!important;}
 }
 /* ===== /DW2 Veil Cover Atelier ===== */
+
+/* ===== DW2 Veil v1.7.22: remaining private library dialogs ===== */
+/* Only DW2-owned surfaces. Do not change native TT dialogs or deletion logic. */
+.jd-shelf-dialog.jd-veil-dialog>.jd-dialog-head{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;
+  padding:15px 15px 10px!important;background:transparent!important;border-bottom:0!important;
+}
+.jd-shelf-dialog.jd-veil-dialog>.jd-dialog-head::after{content:none!important;display:none!important;}
+.jd-veil-dialog-masthead{flex:1 1 auto;min-width:0;}
+.jd-veil-dialog-kicker{display:block;font:400 9px/1.5 Georgia,serif!important;letter-spacing:.15em!important;color:#d7c09b!important;margin:0 0 7px!important;}
+.jd-veil-dialog-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;}
+.jd-veil-dialog-title-row h2{font-size:21px!important;font-weight:500!important;letter-spacing:.02em!important;min-width:0;overflow-wrap:anywhere;}
+.jd-veil-dialog-edition{font:italic 400 13px/1.3 "Cormorant Garamond",Georgia,serif!important;color:var(--shelf-muted)!important;flex:0 1 auto;text-align:right;min-width:0;}
+.jd-veil-dialog .jd-veil-icon{display:block!important;width:16px!important;height:16px!important;flex:0 0 auto;pointer-events:none;fill:none;stroke:currentColor;}
+.jd-shelf-dialog.jd-veil-dialog>.jd-dialog-head .jd-veil-dialog-close{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:32px!important;width:32px!important;height:34px!important;min-height:34px!important;
+  padding:0!important;border:0!important;border-radius:3px!important;background:none!important;
+  box-shadow:none!important;color:var(--shelf-ink)!important;opacity:.75;
+}
+.jd-shelf-dialog.jd-veil-dialog>.jd-dialog-head .jd-veil-dialog-close:hover{opacity:1!important;background:none!important;}
+.jd-shelf-dialog.jd-veil-dialog>.jd-dialog-body{padding-top:5px!important;}
+.jd-veil-dialog :is(button,input):focus-visible{outline:1px solid #d7c09b!important;outline-offset:2px!important;}
+.jd-veil-dialog .jd-veil-field{display:grid;gap:7px;font-size:11px;color:var(--shelf-muted);margin:4px 0 10px;}
+.jd-veil-dialog .jd-veil-field>.jd-input{
+  min-height:40px!important;padding:8px 10px!important;border:1px solid var(--shelf-line)!important;
+  background:rgba(255,255,255,.025)!important;border-radius:3px!important;
+  box-shadow:none!important;font-size:16px!important;color:var(--shelf-ink)!important;
+}
+.jd-veil-rename .jd-dialog-intro{font-size:11px!important;line-height:1.7!important;margin:7px 0 14px!important;}
+.jd-veil-form-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;}
+.jd-veil-dialog .jd-veil-form-actions>button,
+.jd-veil-dialog .jd-delete-actions>button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px;
+  min-height:38px!important;padding:6px 12px!important;margin:0!important;
+  border:1px solid rgba(218,195,157,.28)!important;border-radius:3px!important;background:none!important;
+  color:#e0cba7!important;box-shadow:none!important;font-size:12px!important;
+}
+.jd-veil-dialog :is(.jd-veil-form-actions,.jd-delete-actions)>.jd-secondary-button{color:var(--shelf-muted)!important;border-color:transparent!important;}
+.jd-veil-danger .jd-veil-dialog-kicker{color:#d8aca4!important;}
+.jd-veil-danger .jd-delete-actions>.jd-delete-confirm{color:#e8b5ad!important;border-color:rgba(218,159,149,.45)!important;background:rgba(159,71,59,.10)!important;}
+.jd-veil-danger .jd-delete-actions>.jd-delete-confirm:hover:not(:disabled){background:rgba(159,71,59,.20)!important;}
+.jd-veil-danger .jd-dialog-intro{font-size:12px!important;line-height:1.75!important;}
+.jd-veil-danger .jd-delete-name{font-weight:500!important;}
+.jd-veil-move .jd-veil-move-count{margin:2px 0 10px;color:var(--shelf-muted);font-size:12px;}
+.jd-veil-move .jd-veil-move-count>.jd-veil-number{font-family:Georgia,serif!important;font-size:23px!important;letter-spacing:-.05em!important;color:var(--shelf-ink)!important;}
+.jd-veil-move .jd-move-list{gap:0!important;}
+.jd-shelf-dialog.jd-veil-move .jd-move-list>.jd-folder-option{
+  display:flex!important;align-items:center!important;gap:9px!important;width:100%;
+  min-height:42px!important;padding:8px 3px!important;margin:0!important;text-align:left;
+  border:0!important;border-bottom:1px solid var(--shelf-line)!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;color:var(--shelf-ink)!important;font-size:13px!important;
+}
+.jd-veil-move .jd-veil-folder-name{flex:1;min-width:0;overflow-wrap:anywhere;}
+.jd-veil-move .jd-folder-option>.jd-veil-icon{color:#d1b997;}
+.jd-veil-move .jd-folder-option>.jd-veil-icon:last-child:not(:first-child){width:12px!important;height:12px!important;color:var(--shelf-muted);}
+.jd-shelf-dialog.jd-veil-move .jd-move-list>.jd-veil-new-folder{color:#e0cba7!important;border-bottom:0!important;}
+.jd-shelf-dialog.jd-character-export-dialog .jd-veil-export-search{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr);}
+.jd-veil-export-search>.jd-veil-icon{grid-area:1/1;position:relative;z-index:1;justify-self:start;margin-left:10px;color:var(--shelf-muted);}
+.jd-shelf-dialog.jd-character-export-dialog .jd-veil-export-search>input.jd-input.jd-character-export-search{
+  grid-area:1/1;min-height:40px!important;padding:8px 10px 8px 34px!important;
+  border-radius:3px!important;box-shadow:none!important;background:rgba(255,255,255,.025)!important;
+}
+.jd-shelf-dialog.jd-character-export-dialog .jd-character-export-list{gap:0!important;}
+.jd-shelf-dialog.jd-character-export-dialog .jd-character-export-row{
+  gap:9px!important;min-height:45px!important;padding:8px 3px!important;
+  border:0!important;border-bottom:1px solid var(--shelf-line)!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;
+}
+.jd-shelf-dialog.jd-character-export-dialog .jd-character-export-row[aria-pressed="true"]{color:#e6d2ad!important;background:rgba(218,195,157,.045)!important;}
+.jd-veil-export-copy{display:grid;gap:1px;flex:1;min-width:0;text-align:left;}
+.jd-veil-export-copy>.jd-character-export-file{font-size:10px!important;text-align:left;overflow-wrap:anywhere;}
+.jd-character-export-row>.jd-veil-icon{color:#c6ad8c;}
+.jd-character-export-row>.jd-veil-icon:last-child{width:13px!important;height:13px!important;}
+.jd-shelf-dialog.jd-character-export-dialog .jd-character-export-actions .jd-character-export-action{
+  min-height:39px!important;gap:6px!important;border-radius:3px!important;
+  border-color:rgba(218,195,157,.30)!important;background:none!important;box-shadow:none!important;
+  color:#e0cba7!important;font-size:12px!important;
+}
+.jd-bookshelf :is(.jd-folder-menu,.jd-sort-menu) .jd-veil-menu-kicker{
+  font:400 9px/1.4 Georgia,serif!important;letter-spacing:.15em!important;color:#d7c09b!important;
+  padding:5px 7px 7px!important;pointer-events:none;user-select:none;
+}
+.jd-bookshelf .jd-folder-menu .jd-folder-option:has(>.jd-veil-icon){
+  display:flex!important;align-items:center!important;gap:7px!important;min-width:0;
+  white-space:normal;overflow-wrap:anywhere;text-align:left;
+}
+.jd-bookshelf .jd-folder-menu .jd-folder-option>.jd-veil-icon{width:12px!important;height:12px!important;color:inherit;}
+.jd-bookshelf .jd-sort-menu .jd-sort-mark>.jd-veil-icon{width:12px!important;height:12px!important;}
+.jd-bookshelf :is(.jd-folder-menu,.jd-sort-menu) :is(.jd-folder-option[aria-pressed=true],.jd-sort-option[aria-checked=true]){color:#f3e4cc!important;background:linear-gradient(90deg,rgba(218,195,157,.13),transparent)!important;}
+.jd-bookshelf :is(.jd-folder-menu,.jd-sort-menu) :is(.jd-folder-option[aria-pressed=true],.jd-sort-option[aria-checked=true])::before{background:#d7c09b!important;box-shadow:none!important;}
+.jd-bookshelf .jd-sort-menu .jd-sort-mark{color:#d7c09b!important;transform:none!important;}
+/* Retain the established version dialog and its explicit upgrade/rollback states. */
+.jd-version-dialog .jd-version-kicker,.jd-version-dialog .jd-version-caption{font-family:Georgia,serif!important;}
+.jd-version-dialog .jd-version-number{font-family:Georgia,serif!important;font-weight:400!important;letter-spacing:-.025em!important;}
+.jd-version-dialog.jd-veil-dialog .jd-version-action::before{content:none!important;display:none!important;}
+.jd-version-dialog.jd-veil-dialog .jd-version-action{
+  border-radius:3px!important;gap:8px!important;min-height:42px!important;
+  box-shadow:none!important;background:transparent!important;
+}
+.jd-version-dialog.jd-veil-dialog .jd-version-action:not(:disabled):hover{background:rgba(218,195,157,.06)!important;transform:none!important;}
+.jd-version-confirm.jd-veil-dialog .jd-version-confirm-button{border-radius:3px!important;box-shadow:none!important;transform:none!important;}
+.jd-veil-shelf-window .jd-veil-dialog-title-row h2{font:italic 500 23px/1.2 "Cormorant Garamond",Georgia,serif!important;}
+@media(max-width:350px){
+  .jd-veil-dialog-title-row h2{font-size:18px!important;}
+  .jd-veil-dialog-edition{font-size:11px!important;}
+  .jd-veil-dialog-title-row{gap:5px;}
+}
+/* ===== /DW2 Veil remaining dialogs ===== */
