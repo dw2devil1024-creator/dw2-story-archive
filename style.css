@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
 
 /* Static, scoped UI. Main color tokens may follow the active Tavern theme,
    while DW2 typography is fixed to Noto Serif SC for cross-theme consistency.
@@ -2571,3 +2571,89 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   min-width:0;
 }
 /* ===== /DW2 zoomable cover crop · v1.7.3 ===== */
+
+/* ===== DW2 Veil · v1.7.15 / homepage refinement =====
+   Scope visual changes to shelf controls. Keep original cards, art, crop,
+   theme transparency, archive dialogs, pagination and layout unchanged. */
+.jd-bookshelf .jd-veil-icon{
+  display:block!important;flex:0 0 auto;pointer-events:none;
+  width:17px!important;height:17px!important;fill:none;stroke:currentColor;
+  overflow:visible;vertical-align:middle;
+}
+.jd-bookshelf .jd-veil-search{position:relative;grid-column:1/-1;min-width:0;}
+.jd-bookshelf .jd-veil-search>.jd-veil-icon{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  z-index:1;color:var(--shelf-ink);opacity:.55;
+}
+.jd-bookshelf .jd-veil-search .jd-search{width:100%!important;padding-left:36px!important;}
+.jd-bookshelf .jd-folder-toggle::after{content:none!important;display:none!important;}
+.jd-bookshelf .jd-sort-toggle{display:inline-flex!important;align-items:center;justify-content:center;padding:0 5px!important;min-width:28px!important;min-height:30px!important;}
+.jd-bookshelf .jd-sort-toggle .jd-veil-icon{width:16px!important;height:16px!important;}
+.jd-bookshelf .jd-sort-toggle[aria-expanded=true]{opacity:1!important;}
+.jd-bookshelf .jd-native-home{white-space:nowrap;}
+.jd-bookshelf .jd-shelf-info{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  gap:2px 8px!important;align-items:center;opacity:1!important;
+}
+.jd-bookshelf .jd-card-tally{min-width:0;padding-inline-start:0;line-height:1.4;overflow-wrap:anywhere;}
+/* More specific than v1.6.2's SC lock; no change to Chinese or other numerals. */
+.jd-bookshelf .jd-card-tally .jd-veil-number{
+  font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif!important;
+  font-size:23px!important;font-weight:500!important;font-style:normal!important;
+  font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;line-height:1.1;
+  color:var(--shelf-ink);vertical-align:baseline;
+}
+.jd-bookshelf .jd-veil-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;}
+.jd-bookshelf .jd-veil-actions .jd-card-transfer{gap:4px;margin:0!important;}
+.jd-bookshelf .jd-veil-actions :is(.jd-add-character,.jd-organize,.jd-veil-refresh){
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:28px!important;height:32px!important;min-width:28px!important;min-height:32px!important;
+  flex:0 0 28px!important;padding:0!important;margin:0!important;
+  color:var(--shelf-ink)!important;opacity:.72;
+  border:0!important;background:none!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.jd-bookshelf .jd-veil-actions :is(.jd-add-character,.jd-organize,.jd-veil-refresh):hover,
+.jd-bookshelf .jd-veil-actions :is(.jd-add-character,.jd-organize,.jd-veil-refresh):focus-visible,
+.jd-bookshelf .jd-veil-actions .jd-organize[aria-pressed=true]{opacity:1;color:var(--shelf-ink)!important;}
+.jd-bookshelf .jd-veil-actions .jd-add-character:disabled{opacity:.35!important;}
+.jd-bookshelf .jd-sort-status{grid-column:1/-1;}
+.jd-bookshelf .jd-sort-status:empty,
+.jd-bookshelf.jd-custom-sort:not(.jd-organizing) .jd-sort-status{display:none!important;}
+/* Preserve native card action positions and touch areas. Thin backplates
+   ensure readable glyphs on light art without the old heavy outline. */
+.jd-bookshelf .jd-card-tools .jd-icon-button{
+  border-color:transparent!important;
+  background:rgba(12,12,13,.25)!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.jd-bookshelf .jd-card-tools .jd-icon-button .jd-veil-icon{width:13px!important;height:13px!important;}
+.jd-bookshelf .jd-card-tools :is(.jd-pin,.jd-favorite)[aria-pressed=true]{
+  color:rgba(242,218,184,.98)!important;
+  background:rgba(12,12,13,.40)!important;
+  border-color:transparent!important;
+}
+.jd-bookshelf .jd-card-tools :is(.jd-pin,.jd-favorite)[aria-pressed=true] .jd-mark-fill{fill:currentColor!important;fill-opacity:.82!important;}
+.jd-bookshelf .jd-card-tools :is(.jd-pin,.jd-favorite)[aria-pressed=true] .jd-mark-detail{fill:none!important;stroke:#40382b!important;fill-opacity:0!important;}
+.jd-bookshelf .jd-card-tools :is(.jd-pin,.jd-favorite):not([aria-pressed=true]) .jd-mark-fill{fill:none!important;}
+@media(max-width:650px){
+  .jd-bookshelf .jd-veil-actions{gap:3px;}
+  .jd-bookshelf .jd-veil-actions .jd-card-transfer{gap:2px;}
+  .jd-bookshelf .jd-veil-actions :is(.jd-add-character,.jd-organize,.jd-veil-refresh){width:26px!important;min-width:26px!important;flex-basis:26px!important;}
+  .jd-bookshelf .jd-card-tally .jd-veil-number{font-size:21px!important;}
+  .jd-bookshelf .jd-veil-search .jd-search{padding-left:34px!important;}
+  .jd-bookshelf .jd-card-tools .jd-icon-button .jd-veil-icon{width:12px!important;height:12px!important;}
+}
+/* Optional existing Moments header bridge, home-only. Override inherited
+   title variables, not the saved Things profile or right-hand/subtitle fonts.
+   Other header designs and all character chats are deliberately untouched. */
+html[data-dw2-lj-header="moments-feed"] body.jd-bookshelf-home-active{
+  --dw2-lj-header-title:"The Private Library";
+  --dw2-lj-header-font:"Cormorant Garamond",Georgia,serif;
+  --dw2-lj-header-weight:500;
+  --dw2-lj-header-size:16px;
+  --dw2-lj-header-style:italic;
+  --dw2-lj-header-spacing:0em;
+}
+/* ===== /DW2 Veil ===== */

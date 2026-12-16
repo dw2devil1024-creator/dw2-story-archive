@@ -99,8 +99,8 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
     const control = element('div', 'jd-folder-control');
     const menu = element('div', 'jd-folder-menu'); menu.hidden = true;
     menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', '角色文件夹');
-    const toggle = button('全部 ▾', 'jd-tab jd-folder-toggle', () => menu.hidden ? open() : close(true), '筛选文件夹，也可将角色卡拖到这里');
-    toggle.setAttribute('aria-expanded', 'false');
+    const toggle = button('全部', 'jd-tab jd-folder-toggle', () => menu.hidden ? open() : close(true), '筛选文件夹，也可将角色卡拖到这里');
+    toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-haspopup', 'menu');
     control.append(toggle, menu);
     shell.scope ??= 'all'; shell.selected = new Set(); shell.organizing = false;
     let dragKeys = [], reorderKey = '', disposed = false;
@@ -326,8 +326,8 @@ export function attachOrganizer({ shell, settings, save, redraw, element, button
             : shell.scope === 'unfiled' ? '未分类'
                 : tagScopeActive ? (tag === NO_TAGS ? '无标签' : `#${tag || '无标签'}`)
                     : folders.find(f => f.id === shell.scope)?.name || '全部';
-        toggle.textContent = name + ' ▾'; toggle.title = tagScopeActive ? `${name} · 仅筛选，不会移动角色卡` : name + ' · 筛选文件夹，也可拖入卡片';
-        bar.hidden = !shell.organizing; organize.textContent = shell.organizing ? '退出整理' : '整理';
+        toggle.textContent = name; toggle.title = tagScopeActive ? `${name} · 仅筛选，不会移动角色卡` : name + ' · 筛选文件夹，也可拖入卡片';
+        bar.hidden = !shell.organizing; organize.title = shell.organizing ? '退出整理' : '整理'; organize.setAttribute('aria-label', organize.title);
         organize.setAttribute('aria-pressed', String(shell.organizing));
         shell.root.classList.toggle('jd-organizing', shell.organizing);
         selectedLabel.textContent = `已选 ${shell.selected.size} 张`;

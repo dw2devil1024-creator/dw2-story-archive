@@ -25,7 +25,13 @@ A SillyTavern / TauriTavern character shelf and story archive.
 
 ## 当前版本
 
-**v1.7.6**
+**v1.7.15 · Veil 局部精修**
+
+- 原版清透卡片、三列比例、现有壁纸与数据保持不变。
+- 混搭 SVG 图标，文件夹入口去箭头，排序精简；角色卡统计数字使用 Cormorant Garamond，中文保留 SC。
+- 故事之外 / 重返故事，保留原生首页切换。
+- Moments 刊头联动仅在书架首页、现有主题桥接生效时使用，不写入 Things 的角色设置。
+- 真机显示效果仍需 TT 实机验收。
 
 ## 安装
 

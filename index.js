@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
-import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js';
+import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.15';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -54,28 +54,35 @@ function element(tag, className = '', text = '') {
     if (text) el.textContent = text;
     return el;
 }
+// DW2 Veil: only static, locally defined SVG geometry. No icon font dependency.
+const SHELF_ICONS = {
+    import: '<path d="M4.7 15v3.1a1.5 1.5 0 0 0 1.5 1.5h11.6a1.5 1.5 0 0 0 1.5-1.5V15M12 4.2v11.3m-3.8-3.8 3.8 3.8 3.8-3.8"/><path d="M8.3 5.2h7.4" opacity=".35"/>',
+    export: '<path d="M4.7 15v3.1a1.5 1.5 0 0 0 1.5 1.5h11.6a1.5 1.5 0 0 0 1.5-1.5V15M12 15.5V4.2m-3.8 3.8L12 4.2 15.8 8"/>',
+    organize: '<path d="M4.6 5.8h6.1v12.4H4.6zM13.2 5.8h2.9v12.4h-2.9zM17.7 6.2l2.7-.5 2 12.2-2.7.5zM6.4 8.7h2.5m-2.5 6.6h2.5"/>',
+    search: '<path d="M15.7 15.7l4.3 4.3"/><circle cx="10.5" cy="10.5" r="6.2"/><path d="M7.5 9.5a3.3 3.3 0 0 1 2.1-2.2" opacity=".55"/>',
+    sort: '<path d="M5 6h14M5 12h10M5 18h5"/>',
+    refresh: '<path d="M19 8a7.5 7.5 0 1 0 .1 7M19 3v5h-5"/>',
+    pin: '<path class="jd-mark-fill" d="M7.2 4.2h9.6v15.6L12 16.7l-4.8 3.1z"/><path class="jd-mark-detail" d="M9.7 7.5h4.6M12 9.3v4.2m-2.1-2.1h4.2"/>',
+    favorite: '<path class="jd-mark-fill" d="M12 3.6c1.3 4.3 4.1 7.1 8.4 8.4-4.3 1.3-7.1 4.1-8.4 8.4-1.3-4.3-4.1-7.1-8.4-8.4 4.3-1.3 7.1-4.1 8.4-8.4Z"/><path class="jd-mark-detail" d="m12 8.8 3.2 3.2-3.2 3.2-3.2-3.2z"/>',
+    crop: '<path d="M7 3v14h14M3 7h14v14M17 7l-2 2"/>',
+};
+function shelfIcon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'jd-veil-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('width', '18'); svg.setAttribute('height', '18');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.5'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+    svg.innerHTML = SHELF_ICONS[name];
+    return svg;
+}
 function button(text, className, click, title) {
     const el = element('button', className, text); el.type = 'button';
-    const iconClasses = className.split(' ');
-    const favoriteIcon = iconClasses.includes('jd-favorite');
-    if (text === '⌖' || iconClasses.includes('jd-pin') || favoriteIcon) {
-        el.textContent = '';
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18');
-        svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '1.5'); svg.setAttribute('stroke-linecap', 'round');
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', favoriteIcon
-            ? 'M12 2.5 Q13.8 10.2 21.5 12 Q13.8 13.8 12 21.5 Q10.2 13.8 2.5 12 Q10.2 10.2 12 2.5 Z'
-            : text === '⌖'
-                ? 'M6 3v12a3 3 0 0 0 3 3h12M3 6h12a3 3 0 0 1 3 3v12'
-                : 'M9 3h6v6l3 4v2H6v-2l3-4V3M12 15v6');
-        if (favoriteIcon) {
-            svg.setAttribute('stroke-width', '1.65');
-            svg.setAttribute('stroke-linejoin', 'round');
-        }
-        svg.append(path); el.append(svg);
-    }
+    const classes = className.split(' ');
+    const icon = classes.includes('jd-favorite') ? 'favorite' : classes.includes('jd-pin') ? 'pin' : text === '⌖' ? 'crop' : classes.includes('jd-organize') ? 'organize' : classes.includes('jd-sort-toggle') ? 'sort' : classes.includes('jd-veil-refresh') ? 'refresh' : classes.includes('jd-export-character') ? 'export' : classes.includes('jd-add-character') ? 'import' : '';
+    if (icon) { el.replaceChildren(shelfIcon(icon)); if (!title && text) title = text; }
     if (title) { el.title = title; el.setAttribute('aria-label', title); }
     if (click) el.addEventListener('click', click);
     return el;
@@ -880,15 +887,14 @@ function createShelf(isHome = false) {
     sortControl.append(sort, sortMenu);
     navigation.append(tabs, sortControl);
     toolbar.append(navigation);
-    if (isHome) toolbar.append(button('原版首页', 'jd-tab jd-native-home', () => { dismissedHome = true; reconcileHome(); }));
-    toolbar.append(search);
+    if (isHome) toolbar.append(button('故事之外', 'jd-tab jd-native-home', () => { dismissedHome = true; reconcileHome(); }));
+    const searchWrap = element('div', 'jd-veil-search'); searchWrap.append(shelfIcon('search'), search);
+    toolbar.append(searchWrap);
     const info = element('div', 'jd-shelf-info'); const tally = element('span', 'jd-card-tally');
-    const refresh = button('刷新 ↻', 'jd-text-button', () => { invalidateArchiveData(); for (const view of shells) view.draw(); });
+    const refresh = button('', 'jd-text-button jd-veil-refresh', () => { invalidateArchiveData(); for (const view of shells) view.draw(); }, '刷新书架');
     const sortStatus = element('span', 'jd-sort-status'); sortStatus.setAttribute('role', 'status');
     const addCharacter = button('', 'jd-add-character', openNativeCharacterImporter, '从文件导入角色卡');
-    const addIcon = element('i', 'fa-solid fa-file-import'); addIcon.setAttribute('aria-hidden', 'true'); addCharacter.append(addIcon);
     const exportCharacter = button('', 'jd-add-character jd-export-character', openNativeCharacterExporter, '从书架导出角色卡');
-    const exportIcon = element('i', 'fa-solid fa-file-export'); exportIcon.setAttribute('aria-hidden', 'true'); exportCharacter.append(exportIcon);
     const transfer = element('div', 'jd-card-transfer'); transfer.append(addCharacter, exportCharacter);
     const notice = element('p', 'jd-shelf-notice'); notice.setAttribute('role', 'status');
     const grid = element('div', 'jd-story-grid');
@@ -904,7 +910,8 @@ function createShelf(isHome = false) {
     tabs.append(shell.organizer.control);
     const favoriteTab = button('收藏', 'jd-tab', () => { shell.filter = shell.filter === 'favorites' ? 'all' : 'favorites'; shell.page = 0; shell.draw(); shell.remember(); });
     favoriteTab.dataset.filter = 'favorites'; tabs.append(favoriteTab);
-    info.append(tally, transfer, sortStatus, shell.organizer.organize, refresh);
+    const shelfActions = element('div', 'jd-veil-actions'); shelfActions.append(transfer, shell.organizer.organize, refresh);
+    info.append(tally, shelfActions, sortStatus);
     const pageLabel = element('span', 'jd-page-label'); pageLabel.setAttribute('aria-live', 'polite');
     const turnPage = delta => {
         shell.page += delta; shell.draw(); if (!shell.query) shell.remember();
@@ -961,7 +968,9 @@ function createShelf(isHome = false) {
         };
         const characterCount = chosen.filter(e => e.kind === 'char' && !e.assistant).length;
         const groupCount = chosen.filter(e => e.kind === 'group').length;
-        tally.textContent = `${characterCount} 张角色卡${groupCount ? ` · ${groupCount} 个群聊` : ''}${shell.query ? ' · 搜索结果' : ''}`;
+        tally.replaceChildren(element('span', 'jd-veil-number', String(characterCount)), document.createTextNode(' 张角色卡'));
+        if (groupCount) tally.append(document.createTextNode(' · '), element('span', 'jd-veil-number', String(groupCount)), document.createTextNode(' 个群聊'));
+        if (shell.query) tally.append(document.createTextNode(' · 搜索结果'));
         favoriteTab.setAttribute('aria-pressed', String(shell.filter === 'favorites'));
         sort.title = `当前排序：${SORT_OPTIONS.find(([value]) => value === activeSort)[1]}`;
         for (const [value, option] of sortItems) option.setAttribute('aria-checked', String(value === activeSort));
@@ -1019,11 +1028,11 @@ function reconcileHome() {
     if (eligible && dismissedHome) {
         let entry = returnButton;
         if (!entry) {
-            entry = button('', 'menu_button menu_button_icon', restoreHome, '返回书架');
+            entry = button('', 'menu_button menu_button_icon', restoreHome, '重返故事');
             entry.id = 'jd-bookshelf-return';
             const icon = element('i', 'fa-solid fa-book-open');
             icon.setAttribute('aria-hidden', 'true');
-            entry.append(icon, element('span', '', '书架'));
+            entry.append(icon, element('span', '', '重返故事'));
         }
         // Share the native welcome shortcuts row; keep its other controls intact.
         const shortcuts = welcome.querySelector('.welcomeShortcuts') || welcome.querySelector('.welcomeHeader') || welcome;
