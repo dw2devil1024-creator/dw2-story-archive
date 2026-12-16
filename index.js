@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.15';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.17';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.18';
 import { openVersionDialog } from './version-ui.js';
 import { attachHomeLayout } from './layout.js';
 
@@ -936,6 +936,18 @@ function createShelf(isHome = false) {
         shell.remember();
     });
     sizeLabel.append(size); pager.append(previous, pageLabel, next, sizeLabel);
+    // Independent shelf masthead, only on the homepage. The host theme owns its header.
+    if (isHome) {
+        const masthead = element('header', 'jd-veil-masthead');
+        const title = element('h2', 'jd-veil-masthead-title jd-veil-latin', 'The Private Library');
+        const edition = element('span', 'jd-veil-masthead-edition jd-veil-latin', 'Est. 2026');
+        for (const node of [title, edition]) {
+            node.style.setProperty('font-family', '"Cormorant Garamond", Georgia, serif', 'important');
+            node.style.setProperty('font-style', 'italic', 'important');
+        }
+        masthead.append(title, edition);
+        root.append(masthead);
+    }
     root.append(toolbar, info, shell.organizer.bar, notice, grid, pager);
     if ('IntersectionObserver' in window) shell.visibility = new IntersectionObserver(entries => {
         for (const entry of entries) if (entry.isIntersecting) {

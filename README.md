@@ -25,6 +25,11 @@ A SillyTavern / TauriTavern character shelf and story archive.
 
 ## 当前版本
 
+**v1.7.18 · 独立书架刊头**
+
+- 仅书架主页在原筛选栏上方加入单行 The Private Library / Est. 2026 刊头；无额外底板和横线。
+- 不覆盖 Things / TT 原刊头，不修改统计数字、卡片布局、封面和数据设置。
+
 **v1.7.17 · 统计数字字体优先级修复**
 
 - 统计数字单独排除 v1.6.2 强制 SC 规则，并在统计节点明确指定 Georgia，防止主题的高优先级规则覆盖；其他文字、刊头、布局和数据不动。
