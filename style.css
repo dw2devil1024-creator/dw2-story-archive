@@ -2656,7 +2656,7 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 .jd-bookshelf>.jd-ballet-masthead{
   position:relative!important;display:flex!important;flex-direction:column!important;
   align-items:center!important;justify-content:center!important;gap:0!important;
-  width:100%!important;min-width:0!important;margin:0 0 14px!important;padding:2px 3px 6px!important;
+  width:100%!important;min-width:0!important;margin:0 0 10px!important;padding:0 3px 3px!important;
   border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:center!important;
   overflow:visible!important;
@@ -2667,7 +2667,8 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 }
 .jd-bookshelf>.jd-ballet-masthead .jd-ballet-byline{
   font:400 9px/1.5 Georgia,serif!important;letter-spacing:.29em!important;
-  color:#cdb99d!important;padding:0!important;white-space:nowrap!important;
+  color:#cdb99d!important;padding:0!important;white-space:nowrap!important;min-height:0!important;
+  appearance:none!important;cursor:default!important;opacity:1!important;
 }
 .jd-bookshelf>.jd-ballet-masthead .jd-ballet-heading{width:100%!important;padding:0!important;line-height:normal!important;}
 .jd-bookshelf>.jd-ballet-masthead .jd-ballet-title{
@@ -2676,7 +2677,7 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   font-weight:400!important;font-size:clamp(26px,9.5cqw,43px)!important;line-height:1.5!important;
   font-synthesis:none!important;letter-spacing:0!important;white-space:nowrap!important;
   color:#f3e6d6!important;-webkit-text-fill-color:#f3e6d6!important;
-  padding:4px 5px 3px!important;margin:0 auto!important;cursor:pointer!important;
+  padding:0 5px 3px!important;margin:0 auto!important;cursor:pointer!important;
   text-align:center!important;appearance:none!important;filter:none!important;
 }
 .jd-bookshelf>.jd-ballet-masthead .jd-ballet-title:disabled{opacity:1!important;cursor:default!important;}
@@ -3107,6 +3108,11 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
    including Things' html[data-dw2-lj-header] overrides. */
 .jd-ballet-nav-trigger{display:none!important;}
 @supports selector(:has(*)){
+/* The byline uses the already reserved native toolbar row; the title starts
+   immediately below it. Keep the measured overlap/safe area from layout.js. */
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #chat.jd-bookshelf-home>.jd-bookshelf{
+  padding-top:calc(2px + var(--jd-home-inset-top,0px))!important;
+}
 html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-settings-holder#top-settings-holder::before,
 html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-settings-holder#top-settings-holder::after{
   content:none!important;display:none!important;opacity:0!important;pointer-events:none!important;
@@ -3120,16 +3126,19 @@ html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-
   opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition:none!important;
 }
 html body.jd-bookshelf-home-active.jd-ballet-nav-ready:not(.jd-ballet-nav-open):not(:has(#movingDivs > .drawer-content.openDrawer)) #top-settings-holder#top-settings-holder#top-settings-holder:not(:has(> .drawer > .drawer-toggle .openIcon, > .drawer > .drawer-content.openDrawer)) > .jd-ballet-nav-trigger{
-  position:absolute!important;top:0!important;right:8px!important;bottom:0!important;left:auto!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:32px!important;min-width:32px!important;height:auto!important;min-height:0!important;
-  border:0!important;border-radius:0!important;margin:0!important;padding:0!important;
-  background:none!important;box-shadow:none!important;color:#d4bd9d!important;
+  position:absolute!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;
+  border:0!important;border-radius:0!important;margin:0!important;padding:0 12px!important;
+  background:none!important;box-shadow:none!important;text-shadow:none!important;
+  font:400 9px/1.5 Georgia,serif!important;letter-spacing:.29em!important;
+  color:#cdb99d!important;-webkit-text-fill-color:#cdb99d!important;
+  text-transform:none!important;text-align:center!important;white-space:nowrap!important;
+  appearance:none!important;filter:none!important;opacity:1!important;visibility:visible!important;
   pointer-events:auto!important;cursor:pointer!important;z-index:10!important;
 }
-html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger>.jd-veil-icon{
-  display:block!important;width:15px!important;height:15px!important;pointer-events:none!important;
-}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger::before,
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger::after{content:none!important;display:none!important;}
 html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger:focus-visible{outline:1px solid #d7c09b!important;outline-offset:-3px!important;}
 }
 /* ===== /DW2 Ballet toolbar bridge ===== */

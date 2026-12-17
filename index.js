@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.23';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.24';
 import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
@@ -82,7 +82,6 @@ const SHELF_ICONS = {
     book: '<path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5Zm0 12.5h14M9 8h6m-6 3h4"/>',
     warning: '<path d="M12 3.8 21 19H3Z M12 9v4.8m0 2.7h.01"/>',
     history: '<path d="M5 8a8 8 0 1 1-.1 8M5 3v5h5M12 8v4l3 2"/>',
-    grid: '<rect x="4.5" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="14" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="4.5" y="14" width="5.5" height="5.5" rx=".8"/><rect x="14" y="14" width="5.5" height="5.5" rx=".8"/>',
     starlight: '<path fill="currentColor" stroke="none" d="M12 1.8Q13.3 10.7 22.2 12Q13.3 13.3 12 22.2Q10.7 13.3 1.8 12Q10.7 10.7 12 1.8Z"/>',
 };
 function shelfIcon(name) {
@@ -1041,7 +1040,7 @@ function createShelf(isHome = false) {
     // Fixed, private Ballet edition; the title opens the existing TT toolbar.
     if (isHome) {
         const masthead = element('header', 'jd-veil-masthead jd-ballet-masthead');
-        const byline = element('span', 'jd-ballet-byline jd-veil-latin', 'FOR DW2 · BY SYQ');
+        const byline = button('FOR DW2 · BY SYQ', 'jd-ballet-byline jd-veil-latin', () => shell.balletNav?.toggle(), 'FOR DW2 · BY SYQ · 展开原生顶栏');
         const heading = element('h2', 'jd-ballet-heading jd-veil-latin');
         const title = button('The Private Library', 'jd-ballet-title jd-veil-latin', () => shell.balletNav?.toggle(), 'The Private Library · 展开或收起原生顶栏');
         title.style.setProperty('font-family', '"Ballet", "Cormorant Garamond", Georgia, serif', 'important');
@@ -1151,13 +1150,15 @@ function attachBalletNav(shelf) {
     const body = document.body;
     const holder = document.getElementById('top-settings-holder');
     const title = shelf.querySelector('.jd-ballet-title');
-    if (!title || !holder?.querySelector(':scope > .drawer > .drawer-toggle') || !globalThis.CSS?.supports?.('selector(:has(*))')) {
+    const trigger = shelf.querySelector('.jd-ballet-byline');
+    if (!title || !trigger || !holder?.querySelector(':scope > .drawer > .drawer-toggle') || !globalThis.CSS?.supports?.('selector(:has(*))')) {
         if (title) { title.disabled = true; title.removeAttribute('aria-controls'); title.removeAttribute('aria-expanded'); }
+        if (trigger) trigger.disabled = true;
         return { toggle() {}, dispose() {} };
     }
     let expanded = false, disposed = false;
-    const trigger = button('', 'jd-ballet-nav-trigger', () => setExpanded(true), '展开原生顶栏');
-    trigger.append(shelfIcon('grid'));
+    const originalParent = trigger.parentElement;
+    trigger.classList.add('jd-ballet-nav-trigger');
     trigger.setAttribute('aria-controls', 'top-settings-holder');
     trigger.setAttribute('aria-expanded', 'false');
     const nativeOpen = () => !!holder.querySelector(':scope > .drawer > .drawer-toggle .openIcon, :scope > .drawer > .drawer-content.openDrawer') || !!document.querySelector('#movingDivs > .drawer-content.openDrawer');
@@ -1187,7 +1188,11 @@ function attachBalletNav(shelf) {
             disposed = true;
             document.removeEventListener('pointerdown', outside, true);
             document.removeEventListener('keydown', escape);
-            trigger.remove();
+            trigger.classList.remove('jd-ballet-nav-trigger');
+            trigger.removeAttribute('aria-controls');
+            trigger.removeAttribute('aria-expanded');
+            if (originalParent?.isConnected) originalParent.prepend(trigger);
+            else trigger.remove();
             body.classList.remove('jd-ballet-nav-ready', 'jd-ballet-nav-open');
         },
     };
