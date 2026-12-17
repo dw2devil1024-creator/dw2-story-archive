@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.24';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.25';
 import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
@@ -82,6 +82,7 @@ const SHELF_ICONS = {
     book: '<path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5Zm0 12.5h14M9 8h6m-6 3h4"/>',
     warning: '<path d="M12 3.8 21 19H3Z M12 9v4.8m0 2.7h.01"/>',
     history: '<path d="M5 8a8 8 0 1 1-.1 8M5 3v5h5M12 8v4l3 2"/>',
+    grid: '<rect x="4.5" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="14" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="4.5" y="14" width="5.5" height="5.5" rx=".8"/><rect x="14" y="14" width="5.5" height="5.5" rx=".8"/>',
     starlight: '<path fill="currentColor" stroke="none" d="M12 1.8Q13.3 10.7 22.2 12Q13.3 13.3 12 22.2Q10.7 13.3 1.8 12Q10.7 10.7 12 1.8Z"/>',
 };
 function shelfIcon(name) {
@@ -1012,7 +1013,37 @@ function createShelf(isHome = false) {
     tabs.append(shell.organizer.control);
     const favoriteTab = button('收藏', 'jd-tab', () => { shell.filter = shell.filter === 'favorites' ? 'all' : 'favorites'; shell.page = 0; shell.draw(); shell.remember(); });
     favoriteTab.dataset.filter = 'favorites'; tabs.append(favoriteTab);
-    const shelfActions = element('div', 'jd-veil-actions'); shelfActions.append(transfer, shell.organizer.organize, refresh);
+    const shelfActions = element('div', 'jd-veil-actions');
+    const tools = element('div', 'jd-veil-tool-strip');
+    tools.id = `jd-bookshelf-tools-${++dialogId}`;
+    tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', '书架管理工具');
+    tools.append(transfer, shell.organizer.organize, refresh); tools.hidden = true;
+    const toolToggle = button('', 'jd-veil-tool-toggle', () => setTools(tools.hidden), '展开书架管理工具');
+    toolToggle.append(shelfIcon('grid'));
+    toolToggle.setAttribute('aria-controls', tools.id); toolToggle.setAttribute('aria-expanded', 'false');
+    // Retain all four existing controls and handlers; reveal them inline.
+    function setTools(open, restoreFocus = false) {
+        tools.hidden = !open;
+        toolToggle.setAttribute('aria-expanded', String(open));
+        toolToggle.title = open ? '收起书架管理工具' : '展开书架管理工具';
+        toolToggle.setAttribute('aria-label', toolToggle.title);
+        if (open) document.addEventListener('pointerdown', outsideTools, true);
+        else document.removeEventListener('pointerdown', outsideTools, true);
+        if (restoreFocus && toolToggle.isConnected) toolToggle.focus({ preventScroll: true });
+    }
+    function outsideTools(event) { if (!shelfActions.contains(event.target)) setTools(false); }
+    tools.addEventListener('click', event => {
+        const action = event.target.closest('button');
+        if (action && tools.contains(action) && !action.disabled) {
+            setTools(false, tools.contains(document.activeElement));
+        }
+    });
+    shelfActions.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !tools.hidden) {
+            event.preventDefault(); event.stopPropagation(); setTools(false, true);
+        }
+    });
+    shelfActions.append(tools, toolToggle);
     info.append(tally, shelfActions, sortStatus);
     const pageLabel = element('span', 'jd-page-label'); pageLabel.setAttribute('aria-live', 'polite');
     const turnPage = delta => {
@@ -1136,7 +1167,7 @@ function createShelf(isHome = false) {
     };
     search.addEventListener('input', event => { if (!event.isComposing) scheduleSearch(); });
     search.addEventListener('compositionend', scheduleSearch);
-    shell.dispose = () => { shell.balletNav?.dispose(); shell.layout?.dispose(); closeSort(); clearTimeout(searchTimer); clearTimeout(shell.noticeTimer); shell.noticeTimer = null; shell.sortRun++; shell.organizer.dispose(); shell.visibility?.disconnect(); shell.visible.clear(); shell.countTargets.clear(); shells.delete(shell); };
+    shell.dispose = () => { shell.balletNav?.dispose(); shell.layout?.dispose(); closeSort(); setTools(false); clearTimeout(searchTimer); clearTimeout(shell.noticeTimer); shell.noticeTimer = null; shell.sortRun++; shell.organizer.dispose(); shell.visibility?.disconnect(); shell.visible.clear(); shell.countTargets.clear(); shells.delete(shell); };
     shells.add(shell); shell.draw(); return shell;
 }
 

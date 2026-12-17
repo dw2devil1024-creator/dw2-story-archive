@@ -3142,3 +3142,31 @@ html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .j
 html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger:focus-visible{outline:1px solid #d7c09b!important;outline-offset:-3px!important;}
 }
 /* ===== /DW2 Ballet toolbar bridge ===== */
+
+/* ===== DW2 Ballet · compact management tools (v1.7.25) =====
+   Inline disclosure, no popover, no card overlap, unchanged action callbacks. */
+.jd-bookshelf .jd-veil-actions{gap:4px!important;min-width:0!important;flex-wrap:nowrap!important;}
+.jd-bookshelf .jd-veil-actions .jd-veil-tool-strip{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:4px!important;flex:0 0 auto!important;min-width:0!important;
+}
+.jd-bookshelf .jd-veil-actions .jd-veil-tool-strip[hidden]{display:none!important;}
+.jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 28px!important;width:28px!important;min-width:28px!important;
+  height:32px!important;min-height:32px!important;margin:0!important;padding:0!important;
+  color:var(--shelf-ink)!important;opacity:.76;border:0!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;filter:none!important;cursor:pointer!important;
+}
+.jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle>.jd-veil-icon{
+  display:block!important;width:17px!important;height:17px!important;pointer-events:none!important;
+}
+.jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle:hover,
+.jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle[aria-expanded=true],
+.jd-bookshelf.jd-organizing .jd-veil-actions>.jd-veil-tool-toggle{opacity:1!important;color:#d7c09b!important;}
+.jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle:focus-visible{outline:1px solid currentColor!important;outline-offset:1px!important;}
+@media(max-width:350px){
+  .jd-bookshelf .jd-veil-actions,.jd-bookshelf .jd-veil-actions .jd-veil-tool-strip{gap:2px!important;}
+  .jd-bookshelf .jd-veil-actions>.jd-veil-tool-toggle{width:26px!important;min-width:26px!important;flex-basis:26px!important;}
+}
+/* ===== /DW2 compact management tools ===== */
