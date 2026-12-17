@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.26';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.27';
 import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
@@ -1082,7 +1082,7 @@ function createShelf(isHome = false) {
         const ornament = element('div', 'jd-ballet-ornament');
         ornament.setAttribute('aria-hidden', 'true');
         ornament.append(element('span', 'jd-ballet-ray'), shelfIcon('starlight'), element('span', 'jd-ballet-ray'));
-        const motto = element('span', 'jd-ballet-motto jd-veil-latin', 'A Home for Every Story');
+        const motto = element('span', 'jd-ballet-motto jd-veil-latin', 'Of all the stories, you are my favorite forever.');
         masthead.append(byline, heading, ornament, motto);
         root.append(masthead);
     }

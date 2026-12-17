@@ -25,6 +25,10 @@ A SillyTavern / TauriTavern character shelf and story archive.
 
 ## 当前版本
 
+**v1.7.27 · 芭蕾序曲 · 私人题词**
+
+- 书架刊头题词换为 Of all the stories, you are my favorite forever.；保留原有署名、字体、星光、布局及交互。
+
 **v1.7.26 · 芭蕾序曲 · SY7 署名**
 
 - 顶部共同署名及其无障碍提示统一为 FOR DW2 · BY SY7；保留 Ballet 字体、现有布局、原生顶栏交互及全部书架功能。
