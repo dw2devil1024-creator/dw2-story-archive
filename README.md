@@ -25,6 +25,10 @@ A SillyTavern / TauriTavern character shelf and story archive.
 
 ## 当前版本
 
+**v1.7.26 · 芭蕾序曲 · SY7 署名**
+
+- 顶部共同署名及其无障碍提示统一为 FOR DW2 · BY SY7；保留 Ballet 字体、现有布局、原生顶栏交互及全部书架功能。
+
 **v1.7.25 · 馆藏工具收纳**
 
 - 统计行右侧仅保留四宫格细线图标；点击在原行横向展开导入、导出、整理、刷新，点击图标、外部空白或执行操作后收起。支持 Escape 收起与键盘焦点恢复。

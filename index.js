@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.25';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.26';
 import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
@@ -1071,7 +1071,7 @@ function createShelf(isHome = false) {
     // Fixed, private Ballet edition; the title opens the existing TT toolbar.
     if (isHome) {
         const masthead = element('header', 'jd-veil-masthead jd-ballet-masthead');
-        const byline = button('FOR DW2 · BY SYQ', 'jd-ballet-byline jd-veil-latin', () => shell.balletNav?.toggle(), 'FOR DW2 · BY SYQ · 展开原生顶栏');
+        const byline = button('FOR DW2 · BY SY7', 'jd-ballet-byline jd-veil-latin', () => shell.balletNav?.toggle(), 'FOR DW2 · BY SY7 · 展开原生顶栏');
         const heading = element('h2', 'jd-ballet-heading jd-veil-latin');
         const title = button('The Private Library', 'jd-ballet-title jd-veil-latin', () => shell.balletNav?.toggle(), 'The Private Library · 展开或收起原生顶栏');
         title.style.setProperty('font-family', '"Ballet", "Cormorant Garamond", Georgia, serif', 'important');
