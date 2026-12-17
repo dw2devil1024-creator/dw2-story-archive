@@ -1,6 +1,6 @@
 import { MODULE, DEFAULT_CROP, fileStem, aliasKey, bounded, timestamp, normalizeRows, mergeDetails, displayChatName, entitiesFromContext, isFavorite, isPinned, filterEntities, SORT_OPTIONS, normalizeSort, createArchiveCache, switchNativeChat, createNativeChat, deleteNativeChat, selectedEntityMatches } from './core.js';
 import { PAGE_SIZES, pageSize, pageWindow, filterFolder, attachOrganizer, shelfView, rememberShelfView } from './organizer.js?v=1.7.22';
-import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.22';
+import { BOOKSHELF_VERSION, createVersionManager } from './versions.js?v=1.7.23';
 import { openVersionDialog } from './version-ui.js?v=1.7.22';
 import { attachHomeLayout } from './layout.js';
 
@@ -82,6 +82,8 @@ const SHELF_ICONS = {
     book: '<path d="M5 4.5h12.5a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A1.5 1.5 0 0 1 5 18V4.5Zm0 12.5h14M9 8h6m-6 3h4"/>',
     warning: '<path d="M12 3.8 21 19H3Z M12 9v4.8m0 2.7h.01"/>',
     history: '<path d="M5 8a8 8 0 1 1-.1 8M5 3v5h5M12 8v4l3 2"/>',
+    grid: '<rect x="4.5" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="14" y="4.5" width="5.5" height="5.5" rx=".8"/><rect x="4.5" y="14" width="5.5" height="5.5" rx=".8"/><rect x="14" y="14" width="5.5" height="5.5" rx=".8"/>',
+    starlight: '<path fill="currentColor" stroke="none" d="M12 1.8Q13.3 10.7 22.2 12Q13.3 13.3 12 22.2Q10.7 13.3 1.8 12Q10.7 10.7 12 1.8Z"/>',
 };
 function shelfIcon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1036,16 +1038,22 @@ function createShelf(isHome = false) {
     pageCenter.append(previous, pageLabel, next);
     sizeLabel.append(size);
     pager.append(pageIndex, pageCenter, sizeLabel);
-    // Independent shelf masthead, only on the homepage. The host theme owns its header.
+    // Fixed, private Ballet edition; the title opens the existing TT toolbar.
     if (isHome) {
-        const masthead = element('header', 'jd-veil-masthead');
-        const title = element('h2', 'jd-veil-masthead-title jd-veil-latin', 'The Private Library');
-        const edition = element('span', 'jd-veil-masthead-edition jd-veil-latin', 'Est. 2026');
-        for (const node of [title, edition]) {
-            node.style.setProperty('font-family', '"Cormorant Garamond", Georgia, serif', 'important');
-            node.style.setProperty('font-style', 'italic', 'important');
-        }
-        masthead.append(title, edition);
+        const masthead = element('header', 'jd-veil-masthead jd-ballet-masthead');
+        const byline = element('span', 'jd-ballet-byline jd-veil-latin', 'FOR DW2 · BY SYQ');
+        const heading = element('h2', 'jd-ballet-heading jd-veil-latin');
+        const title = button('The Private Library', 'jd-ballet-title jd-veil-latin', () => shell.balletNav?.toggle(), 'The Private Library · 展开或收起原生顶栏');
+        title.style.setProperty('font-family', '"Ballet", "Cormorant Garamond", Georgia, serif', 'important');
+        title.style.setProperty('font-style', 'normal', 'important');
+        title.setAttribute('aria-controls', 'top-settings-holder');
+        title.setAttribute('aria-expanded', 'false');
+        heading.append(title);
+        const ornament = element('div', 'jd-ballet-ornament');
+        ornament.setAttribute('aria-hidden', 'true');
+        ornament.append(element('span', 'jd-ballet-ray'), shelfIcon('starlight'), element('span', 'jd-ballet-ray'));
+        const motto = element('span', 'jd-ballet-motto jd-veil-latin', 'A Home for Every Story');
+        masthead.append(byline, heading, ornament, motto);
         root.append(masthead);
     }
     root.append(toolbar, info, shell.organizer.bar, notice, grid, pager);
@@ -1129,7 +1137,7 @@ function createShelf(isHome = false) {
     };
     search.addEventListener('input', event => { if (!event.isComposing) scheduleSearch(); });
     search.addEventListener('compositionend', scheduleSearch);
-    shell.dispose = () => { shell.layout?.dispose(); closeSort(); clearTimeout(searchTimer); clearTimeout(shell.noticeTimer); shell.noticeTimer = null; shell.sortRun++; shell.organizer.dispose(); shell.visibility?.disconnect(); shell.visible.clear(); shell.countTargets.clear(); shells.delete(shell); };
+    shell.dispose = () => { shell.balletNav?.dispose(); shell.layout?.dispose(); closeSort(); clearTimeout(searchTimer); clearTimeout(shell.noticeTimer); shell.noticeTimer = null; shell.sortRun++; shell.organizer.dispose(); shell.visibility?.disconnect(); shell.visible.clear(); shell.countTargets.clear(); shells.delete(shell); };
     shells.add(shell); shell.draw(); return shell;
 }
 
@@ -1137,8 +1145,55 @@ function hasSelection() {
     const c = ctx();
     return (c.characterId !== undefined && c.characterId !== null && c.characterId !== '') || (c.groupId !== undefined && c.groupId !== null && c.groupId !== '');
 }
+// No reparenting, clone buttons, synthetic native clicks, or host setting changes.
+ // The original toolbar retains its height, z-index, drawer layout and events.
+function attachBalletNav(shelf) {
+    const body = document.body;
+    const holder = document.getElementById('top-settings-holder');
+    const title = shelf.querySelector('.jd-ballet-title');
+    if (!title || !holder?.querySelector(':scope > .drawer > .drawer-toggle') || !globalThis.CSS?.supports?.('selector(:has(*))')) {
+        if (title) { title.disabled = true; title.removeAttribute('aria-controls'); title.removeAttribute('aria-expanded'); }
+        return { toggle() {}, dispose() {} };
+    }
+    let expanded = false, disposed = false;
+    const trigger = button('', 'jd-ballet-nav-trigger', () => setExpanded(true), '展开原生顶栏');
+    trigger.append(shelfIcon('grid'));
+    trigger.setAttribute('aria-controls', 'top-settings-holder');
+    trigger.setAttribute('aria-expanded', 'false');
+    const nativeOpen = () => !!holder.querySelector(':scope > .drawer > .drawer-toggle .openIcon, :scope > .drawer > .drawer-content.openDrawer') || !!document.querySelector('#movingDivs > .drawer-content.openDrawer');
+    function setExpanded(value) {
+        if (disposed) return;
+        expanded = !!value;
+        body.classList.toggle('jd-ballet-nav-open', expanded);
+        title.setAttribute('aria-expanded', String(expanded || nativeOpen()));
+        trigger.setAttribute('aria-expanded', String(expanded || nativeOpen()));
+    }
+    const outside = event => {
+        if (!expanded || nativeOpen() || holder.contains(event.target) || title.contains(event.target)) return;
+        setExpanded(false);
+    };
+    const escape = event => {
+        if (event.key === 'Escape' && expanded && !nativeOpen()) { setExpanded(false); if (title.isConnected) title.focus({ preventScroll: true }); }
+    };
+    holder.append(trigger);
+    body.classList.add('jd-ballet-nav-ready');
+    setExpanded(false);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', escape);
+    return {
+        toggle() { setExpanded(!expanded); },
+        dispose() {
+            if (disposed) return;
+            disposed = true;
+            document.removeEventListener('pointerdown', outside, true);
+            document.removeEventListener('keydown', escape);
+            trigger.remove();
+            body.classList.remove('jd-ballet-nav-ready', 'jd-ballet-nav-open');
+        },
+    };
+}
 function unmountHome() {
-    document.body.classList.remove('jd-bookshelf-home-active');
+    document.body.classList.remove('jd-bookshelf-home-active', 'jd-ballet-nav-ready', 'jd-ballet-nav-open');
     document.getElementById('chat')?.classList.remove('jd-bookshelf-home');
     if (rootHome) { rootHome.dispose(); rootHome.root.remove(); rootHome = null; }
 }
@@ -1164,6 +1219,7 @@ function reconcileHome() {
     if (rootHome?.root.isConnected) return;
     unmountHome(); rootHome = createShelf(true); chat.prepend(rootHome.root);
     chat.classList.add('jd-bookshelf-home'); document.body.classList.add('jd-bookshelf-home-active');
+    rootHome.balletNav = attachBalletNav(rootHome.root);
     rootHome.layout = attachHomeLayout(chat, rootHome.root);
     chat.scrollTop = 0;
 }

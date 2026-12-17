@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ballet&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
 
 /* Static, scoped UI. Main color tokens may follow the active Tavern theme,
    while DW2 typography is fixed to Noto Serif SC for cross-theme consistency.
@@ -2651,41 +2651,61 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
 }
 /* ===== /DW2 Veil ===== */
 
-/* ===== DW2 Veil · v1.7.18 / independent home masthead =====
-   No Things bridge variables, no backdrop, no native header mutations. */
-.jd-bookshelf>.jd-veil-masthead{
-  position:relative!important;display:flex!important;align-items:baseline!important;
-  justify-content:space-between!important;gap:8px!important;
-  width:100%!important;min-width:0!important;margin:0 0 8px!important;
-  padding:0 3px!important;border:0!important;border-radius:0!important;
-  background:none!important;box-shadow:none!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+
+/* ===== DW2 Ballet edition · fixed home masthead ===== */
+.jd-bookshelf>.jd-ballet-masthead{
+  position:relative!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;
+  width:100%!important;min-width:0!important;margin:0 0 14px!important;padding:2px 3px 6px!important;
+  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:center!important;
+  overflow:visible!important;
 }
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-title,
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-edition{
-  font-family:"Cormorant Garamond",Georgia,serif!important;font-style:italic!important;
-  text-transform:none!important;text-shadow:none!important;letter-spacing:0!important;
-  border:0!important;background:none!important;padding:0!important;margin:0!important;
-  line-height:1.18!important;white-space:nowrap!important;
+.jd-bookshelf>.jd-ballet-masthead :is(.jd-ballet-byline,.jd-ballet-heading,.jd-ballet-title,.jd-ballet-motto){
+  display:block!important;border:0!important;background:none!important;box-shadow:none!important;
+  margin:0!important;text-transform:none!important;overflow:visible!important;
 }
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-title{
-  font-size:clamp(20px,6.2vw,28px)!important;font-weight:500!important;
-  color:var(--shelf-ink)!important;flex:0 1 auto;min-width:0;
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-byline{
+  font:400 9px/1.5 Georgia,serif!important;letter-spacing:.29em!important;
+  color:#cdb99d!important;padding:0!important;white-space:nowrap!important;
 }
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-edition{
-  font-size:12px!important;font-weight:400!important;color:var(--shelf-muted)!important;
-  flex:0 0 auto;opacity:.88;
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-heading{width:100%!important;padding:0!important;line-height:normal!important;}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-title{
+  width:auto!important;max-width:100%!important;min-height:0!important;height:auto!important;
+  font-family:"Ballet","Cormorant Garamond",Georgia,serif!important;font-style:normal!important;
+  font-weight:400!important;font-size:clamp(26px,9.5cqw,43px)!important;line-height:1.5!important;
+  font-synthesis:none!important;letter-spacing:0!important;white-space:nowrap!important;
+  color:#f3e6d6!important;-webkit-text-fill-color:#f3e6d6!important;
+  padding:4px 5px 3px!important;margin:0 auto!important;cursor:pointer!important;
+  text-align:center!important;appearance:none!important;filter:none!important;
 }
-.jd-bookshelf>.jd-veil-masthead::before,.jd-bookshelf>.jd-veil-masthead::after,
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-title::before,
-.jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-title::after{
-  content:none!important;display:none!important;
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-title:disabled{opacity:1!important;cursor:default!important;}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-title:focus-visible{outline:1px solid #d7c09b!important;outline-offset:1px!important;border-radius:3px!important;}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-ornament{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:9px!important;width:clamp(108px,42%,164px)!important;margin:1px auto 4px!important;
+  height:17px!important;overflow:visible!important;pointer-events:none!important;
 }
-@media(max-width:350px){
-  .jd-bookshelf>.jd-veil-masthead{gap:5px!important;margin-bottom:6px!important;}
-  .jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-title{font-size:20px!important;}
-  .jd-bookshelf>.jd-veil-masthead>.jd-veil-masthead-edition{font-size:10px!important;}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-ray{
+  display:block!important;height:1px!important;flex:1 1 0!important;
+  background:linear-gradient(90deg,transparent,rgba(235,210,174,.82))!important;
+  filter:drop-shadow(0 0 2px rgba(233,197,145,.52))!important;
 }
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-ray:last-child{background:linear-gradient(90deg,rgba(235,210,174,.82),transparent)!important;}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-ornament>.jd-veil-icon{
+  display:block!important;flex:0 0 12px!important;width:12px!important;height:12px!important;
+  color:#fff1d9!important;overflow:visible!important;
+  filter:drop-shadow(0 0 3px rgba(255,221,171,.8)) drop-shadow(0 0 6px rgba(241,203,153,.34))!important;
+  animation:jd-ballet-starlight 4.8s ease-in-out infinite!important;
+}
+@keyframes jd-ballet-starlight{0%,100%{opacity:.80}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.jd-bookshelf>.jd-ballet-masthead .jd-ballet-ornament>.jd-veil-icon{animation:none!important;}}
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-motto{
+  font:italic 400 13px/1.35 "Cormorant Garamond",Georgia,serif!important;
+  color:#c7b49a!important;letter-spacing:.08em!important;padding:0!important;
+}
+.jd-bookshelf>.jd-ballet-masthead::before,.jd-bookshelf>.jd-ballet-masthead::after,
+.jd-bookshelf>.jd-ballet-masthead .jd-ballet-title::before,.jd-bookshelf>.jd-ballet-masthead .jd-ballet-title::after{content:none!important;display:none!important;}
 /* ===== /DW2 Veil masthead ===== */
 
 /* ===== DW2 Veil v1.7.19: archive interior and editorial pagination ===== */
@@ -3079,3 +3099,37 @@ body.jd-bookshelf-home-active #chat.jd-bookshelf-home>.mes:is([type="welcome"],[
   .jd-veil-dialog-title-row{gap:5px;}
 }
 /* ===== /DW2 Veil remaining dialogs ===== */
+
+/* ===== DW2 Ballet native toolbar bridge =====
+   Only active on a mounted home shelf with a verified original toolbar.
+   Leave the original row's geometry and every drawer content untouched.
+   Repeated ID selectors outrank the London / Moments theme's pseudo covers,
+   including Things' html[data-dw2-lj-header] overrides. */
+.jd-ballet-nav-trigger{display:none!important;}
+@supports selector(:has(*)){
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-settings-holder#top-settings-holder::before,
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-settings-holder#top-settings-holder::after{
+  content:none!important;display:none!important;opacity:0!important;pointer-events:none!important;
+}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready:not(.jd-ballet-nav-open):not(:has(#movingDivs > .drawer-content.openDrawer)) #top-settings-holder#top-settings-holder#top-settings-holder:not(:has(> .drawer > .drawer-toggle .openIcon, > .drawer > .drawer-content.openDrawer)) > .drawer > .drawer-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;
+}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready.jd-ballet-nav-open #top-settings-holder#top-settings-holder#top-settings-holder > .drawer > .drawer-toggle,
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready:has(#movingDivs > .drawer-content.openDrawer) #top-settings-holder#top-settings-holder#top-settings-holder > .drawer > .drawer-toggle,
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder#top-settings-holder#top-settings-holder:has(> .drawer > .drawer-toggle .openIcon, > .drawer > .drawer-content.openDrawer) > .drawer > .drawer-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition:none!important;
+}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready:not(.jd-ballet-nav-open):not(:has(#movingDivs > .drawer-content.openDrawer)) #top-settings-holder#top-settings-holder#top-settings-holder:not(:has(> .drawer > .drawer-toggle .openIcon, > .drawer > .drawer-content.openDrawer)) > .jd-ballet-nav-trigger{
+  position:absolute!important;top:0!important;right:8px!important;bottom:0!important;left:auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:32px!important;min-width:32px!important;height:auto!important;min-height:0!important;
+  border:0!important;border-radius:0!important;margin:0!important;padding:0!important;
+  background:none!important;box-shadow:none!important;color:#d4bd9d!important;
+  pointer-events:auto!important;cursor:pointer!important;z-index:10!important;
+}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger>.jd-veil-icon{
+  display:block!important;width:15px!important;height:15px!important;pointer-events:none!important;
+}
+html body.jd-bookshelf-home-active.jd-ballet-nav-ready #top-settings-holder > .jd-ballet-nav-trigger:focus-visible{outline:1px solid #d7c09b!important;outline-offset:-3px!important;}
+}
+/* ===== /DW2 Ballet toolbar bridge ===== */
